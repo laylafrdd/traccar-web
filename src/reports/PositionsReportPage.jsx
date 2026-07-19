@@ -1,6 +1,14 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { IconButton, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import {
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
@@ -142,15 +150,31 @@ const PositionsReportPage = () => {
               loading={loading}
             >
               <div className={classes.filterItem}>
+                <Typography
+                  sx={{
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    mb: 1,
+                    letterSpacing: '0.05em',
+                    color: '#333',
+                  }}
+                >
+                  {t('sharedGeofence').toUpperCase()}
+                </Typography>
                 <SelectField
                   value={geofenceId}
+                  size="small"
                   onChange={(e) => {
                     const values = e.target.value ? [e.target.value] : [];
                     updateReportParams(searchParams, setSearchParams, 'geofenceId', values);
                   }}
                   endpoint="/api/geofences"
-                  label={t('sharedGeofence')}
                   fullWidth
+                  sx={{
+                    backgroundColor: '#f5f7f5',
+                    borderRadius: '4px',
+                    '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                  }}
                 />
               </div>
               <ColumnSelect

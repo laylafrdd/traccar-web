@@ -64,7 +64,7 @@ const NativeInterface = () => {
 
   useEffectAsync(async () => {
     if (user && notificationToken) {
-      window.localStorage.setItem('notificationToken', notificationToken);
+      window.sessionStorage.setItem('notificationToken', notificationToken);
       setNotificationToken(null);
 
       const tokens = user.attributes.notificationTokens?.split(',') || [];

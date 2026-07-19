@@ -10,6 +10,7 @@ import ReportsMenu from './components/ReportsMenu';
 import TableShimmer from '../common/components/TableShimmer';
 import RemoveDialog from '../common/components/RemoveDialog';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import useReportStyles from './common/useReportStyles';
 
 const useStyles = makeStyles()((theme) => ({
   columnAction: {
@@ -20,6 +21,7 @@ const useStyles = makeStyles()((theme) => ({
 
 const ScheduledPage = () => {
   const { classes } = useStyles();
+  const { classes: reportClasses } = useReportStyles();
   const t = useTranslation();
 
   const calendars = useSelector((state) => state.calendars.items);
@@ -58,34 +60,36 @@ const ScheduledPage = () => {
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['settingsTitle', 'reportScheduled']}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedType')}</TableCell>
-            <TableCell>{t('sharedDescription')}</TableCell>
-            <TableCell>{t('sharedCalendar')}</TableCell>
-            <TableCell className={classes.columnAction} />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {!loading ? (
-            items.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{formatType(item.type)}</TableCell>
-                <TableCell>{item.description}</TableCell>
-                <TableCell>{calendars[item.calendarId].name}</TableCell>
-                <TableCell className={classes.columnAction} padding="none">
-                  <IconButton size="small" onClick={() => setRemovingId(item.id)}>
-                    <DeleteIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))
-          ) : (
-            <TableShimmer columns={4} endAction />
-          )}
-        </TableBody>
-      </Table>
+      <div className={reportClasses.containerMain}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedType')}</TableCell>
+              <TableCell>{t('sharedDescription')}</TableCell>
+              <TableCell>{t('sharedCalendar')}</TableCell>
+              <TableCell className={classes.columnAction} />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {!loading ? (
+              items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>{formatType(item.type)}</TableCell>
+                  <TableCell>{item.description}</TableCell>
+                  <TableCell>{calendars[item.calendarId].name}</TableCell>
+                  <TableCell className={classes.columnAction} padding="none">
+                    <IconButton size="small" onClick={() => setRemovingId(item.id)}>
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableShimmer columns={4} endAction />
+            )}
+          </TableBody>
+        </Table>
+      </div>
       <RemoveDialog
         style={{ transform: 'none' }}
         open={!!removingId}

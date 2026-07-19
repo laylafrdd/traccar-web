@@ -26,6 +26,7 @@ const SocketController = () => {
 
   const socketRef = useRef();
   const reconnectTimeoutRef = useRef();
+  const cleanupRef = useRef(false);
 
   const clearReconnectTimeout = () => {
     if (reconnectTimeoutRef.current) {
@@ -53,7 +54,7 @@ const SocketController = () => {
             (e.type === 'alarm' && soundAlarms.includes(e.attributes.alarm)),
         )
       ) {
-        new Audio(alarm).play();
+        new Audio(alarm).play().catch(() => console.warn('Audio play failed'));
       }
       setNotifications(
         events.map((event) => ({
@@ -80,33 +81,47 @@ const SocketController = () => {
     };
 
     socket.onclose = async (event) => {
+      if (cleanupRef.current) {
+        return;
+      }
       dispatch(sessionActions.updateSocket(false));
       if (event.code !== logoutCode) {
         try {
+          let positionsResponse;
           const devicesResponse = await fetch('/api/devices');
           if (devicesResponse.ok) {
             dispatch(devicesActions.update(await devicesResponse.json()));
           }
-          const positionsResponse = await fetch('/api/positions');
-          if (positionsResponse.ok) {
-            dispatch(sessionActions.updatePositions(await positionsResponse.json()));
-          }
-          if (devicesResponse.status === 401 || positionsResponse.status === 401) {
+          if (devicesResponse.status !== 401) {
+            positionsResponse = await fetch('/api/positions');
+            if (positionsResponse.ok) {
+              dispatch(sessionActions.updatePositions(await positionsResponse.json()));
+            }
+            if (positionsResponse?.status === 401) {
+              navigate('/login');
+            }
+          } else {
             navigate('/login');
           }
-        } catch {
-          // ignore errors
+        } catch (err) {
+          console.debug('Socket reconnect error', err);
         }
         clearReconnectTimeout();
         reconnectTimeoutRef.current = setTimeout(() => {
           reconnectTimeoutRef.current = null;
           connectSocket();
-        }, 60000);
+        }, 5000);
       }
     };
 
     socket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+      let data;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        console.warn('Socket: failed to parse message', event.data);
+        return;
+      }
       if (data.devices) {
         dispatch(devicesActions.update(data.devices));
       }
@@ -133,6 +148,7 @@ const SocketController = () => {
       nativePostMessage('authenticated');
       connectSocket();
       return () => {
+        cleanupRef.current = true;
         clearReconnectTimeout();
         socketRef.current?.close(logoutCode);
       };
@@ -173,7 +189,7 @@ const SocketController = () => {
         try {
           socket.send('{}');
         } catch {
-          // test connection
+          connectSocket();
         }
       }
     };

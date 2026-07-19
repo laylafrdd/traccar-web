@@ -10,6 +10,7 @@ import {
   Select,
   TextField,
   Autocomplete,
+  Typography,
 } from '@mui/material';
 
 import { createFilterOptions } from '@mui/material/useAutocomplete';
@@ -51,8 +52,19 @@ const AddAttributeDialog = ({ open, onResult, definitions }) => {
   const [type, setType] = useState('string');
 
   return (
-    <Dialog open={open} fullWidth maxWidth="xs">
-      <DialogContent className={classes.details}>
+    <Dialog
+      open={open}
+      fullWidth
+      maxWidth="xs"
+      PaperProps={{
+        sx: {
+          borderRadius: '12px',
+          backgroundImage: 'none',
+          backgroundColor: (theme) => (theme.palette.mode === 'dark' ? '#1a1d1c' : '#fff'),
+        },
+      }}
+    >
+      <DialogContent className={classes.details} sx={{ pt: 4, px: 3 }}>
         <Autocomplete
           freeSolo
           onChange={(_, option) => {
@@ -80,28 +92,82 @@ const AddAttributeDialog = ({ open, onResult, definitions }) => {
           getOptionLabel={(option) =>
             option && typeof option === 'object' ? option.inputValue || option.name : option
           }
-          renderOption={(props, option) => <li {...props}>{option.name || option}</li>}
-          renderInput={(params) => <TextField {...params} label={t('sharedAttribute')} />}
+          renderOption={(props, option) => (
+            <li {...props}>
+              <Typography sx={{ fontFamily: 'Poppins', fontSize: '0.9rem' }}>
+                {option.name || option}
+              </Typography>
+            </li>
+          )}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label={t('sharedAttribute')}
+              InputLabelProps={{ sx: { fontFamily: 'Poppins', fontSize: '0.9rem' } }}
+              inputProps={{
+                ...params.inputProps,
+                sx: { fontFamily: 'Poppins', fontSize: '0.9rem' },
+              }}
+            />
+          )}
         />
-        <FormControl fullWidth disabled={key in definitions}>
-          <InputLabel>{t('sharedType')}</InputLabel>
+        <FormControl fullWidth disabled={key in definitions} sx={{ mt: 2 }}>
+          <InputLabel sx={{ fontFamily: 'Poppins', fontSize: '0.9rem' }}>
+            {t('sharedType')}
+          </InputLabel>
           <Select
             label={t('sharedType')}
             value={type || 'string'}
             onChange={(e) => setType(e.target.value)}
+            sx={{ fontFamily: 'Poppins', fontSize: '0.9rem' }}
           >
-            <MenuItem value="string">{t('sharedTypeString')}</MenuItem>
-            <MenuItem value="number">{t('sharedTypeNumber')}</MenuItem>
-            <MenuItem value="boolean">{t('sharedTypeBoolean')}</MenuItem>
+            <MenuItem value="string" sx={{ fontFamily: 'Poppins', fontSize: '0.9rem' }}>
+              {t('sharedTypeString')}
+            </MenuItem>
+            <MenuItem value="number" sx={{ fontFamily: 'Poppins', fontSize: '0.9rem' }}>
+              {t('sharedTypeNumber')}
+            </MenuItem>
+            <MenuItem value="boolean" sx={{ fontFamily: 'Poppins', fontSize: '0.9rem' }}>
+              {t('sharedTypeBoolean')}
+            </MenuItem>
           </Select>
         </FormControl>
       </DialogContent>
-      <DialogActions>
-        <Button color="primary" disabled={!key} onClick={() => onResult({ key, type })}>
-          {t('sharedAdd')}
-        </Button>
-        <Button autoFocus onClick={() => onResult(null)}>
+      <DialogActions
+        sx={{
+          p: 3,
+          pt: 1,
+          backgroundColor: (theme) => (theme.palette.mode === 'dark' ? '#1a1d1c' : '#fff'),
+        }}
+      >
+        <Button
+          onClick={() => onResult(null)}
+          sx={{
+            textTransform: 'none',
+            fontFamily: 'Poppins',
+            fontWeight: 500,
+            color: (theme) => (theme.palette.mode === 'dark' ? '#aaa' : '#666'),
+          }}
+        >
           {t('sharedCancel')}
+        </Button>
+        <Button
+          variant="contained"
+          disabled={!key}
+          onClick={() => onResult({ key, type })}
+          sx={{
+            background: 'linear-gradient(90deg, #0F4F48 0%, #129661 100%)',
+            '&:hover': {
+              background: 'linear-gradient(90deg, #0c3d37 0%, #0f7a4e 100%)',
+            },
+            borderRadius: '8px',
+            textTransform: 'none',
+            fontFamily: 'Poppins',
+            fontWeight: 600,
+            px: 3,
+          }}
+        >
+          {t('sharedAdd')}
         </Button>
       </DialogActions>
     </Dialog>

@@ -28,10 +28,11 @@ const SettingsMenu = () => {
   const readonly = useRestriction('readonly');
   const admin = useAdministrator();
   const manager = useManager();
-  const userId = useSelector((state) => state.session.user.id);
+  const user = useSelector((state) => state.session.user);
+  const isLayla =
+    user?.name?.toLowerCase().includes('layla') || user?.email?.toLowerCase().includes('layla');
   const supportLink = useSelector((state) => state.session.server.attributes.support);
   const billingLink = useSelector((state) => state.session.user.attributes.billingLink);
-
   const features = useFeatures();
 
   return (
@@ -45,29 +46,25 @@ const SettingsMenu = () => {
         />
         {!readonly && (
           <>
-            <MenuItem
-              title={t('sharedNotifications')}
-              link="/settings/notifications"
-              icon={<NotificationsIcon />}
-              selected={location.pathname.startsWith('/settings/notification')}
-            />
+            {isLayla && (
+              <MenuItem
+                title={t('sharedNotifications')}
+                link="/settings/notifications"
+                icon={<NotificationsIcon />}
+                selected={location.pathname.startsWith('/settings/notification')}
+              />
+            )}
             <MenuItem
               title={t('settingsUser')}
-              link={`/settings/user/${userId}`}
+              link={`/settings/user/${user.id}`}
               icon={<PersonIcon />}
-              selected={location.pathname === `/settings/user/${userId}`}
+              selected={location.pathname === `/settings/user/${user.id}`}
             />
             <MenuItem
               title={t('deviceTitle')}
               link="/settings/devices"
               icon={<DnsIcon />}
               selected={location.pathname.startsWith('/settings/device')}
-            />
-            <MenuItem
-              title={t('sharedGeofences')}
-              link="/geofences"
-              icon={<DrawIcon />}
-              selected={location.pathname.startsWith('/settings/geofence')}
             />
             {!features.disableGroups && (
               <MenuItem
@@ -85,37 +82,47 @@ const SettingsMenu = () => {
                 selected={location.pathname.startsWith('/settings/driver')}
               />
             )}
-            {!features.disableCalendars && (
-              <MenuItem
-                title={t('sharedCalendars')}
-                link="/settings/calendars"
-                icon={<TodayIcon />}
-                selected={location.pathname.startsWith('/settings/calendar')}
-              />
-            )}
-            {!features.disableComputedAttributes && (
-              <MenuItem
-                title={t('sharedComputedAttributes')}
-                link="/settings/attributes"
-                icon={<CalculateIcon />}
-                selected={location.pathname.startsWith('/settings/attribute')}
-              />
-            )}
-            {!features.disableMaintenance && (
-              <MenuItem
-                title={t('sharedMaintenance')}
-                link="/settings/maintenances"
-                icon={<BuildIcon />}
-                selected={location.pathname.startsWith('/settings/maintenance')}
-              />
-            )}
-            {!features.disableSavedCommands && (
-              <MenuItem
-                title={t('sharedSavedCommands')}
-                link="/settings/commands"
-                icon={<SendIcon />}
-                selected={location.pathname.startsWith('/settings/command')}
-              />
+            {isLayla && (
+              <>
+                <MenuItem
+                  title={t('sharedGeofences')}
+                  link="/settings/geofences"
+                  icon={<DrawIcon />}
+                  selected={location.pathname.startsWith('/settings/geofence')}
+                />
+                {!features.disableCalendars && (
+                  <MenuItem
+                    title={t('sharedCalendars')}
+                    link="/settings/calendars"
+                    icon={<TodayIcon />}
+                    selected={location.pathname.startsWith('/settings/calendar')}
+                  />
+                )}
+                {!features.disableComputedAttributes && (
+                  <MenuItem
+                    title={t('sharedComputedAttributes')}
+                    link="/settings/attributes"
+                    icon={<CalculateIcon />}
+                    selected={location.pathname.startsWith('/settings/attribute')}
+                  />
+                )}
+                {!features.disableMaintenance && (
+                  <MenuItem
+                    title={t('sharedMaintenance')}
+                    link="/settings/maintenances"
+                    icon={<BuildIcon />}
+                    selected={location.pathname.startsWith('/settings/maintenance')}
+                  />
+                )}
+                {!features.disableSavedCommands && (
+                  <MenuItem
+                    title={t('sharedSavedCommands')}
+                    link="/settings/commands"
+                    icon={<SendIcon />}
+                    selected={location.pathname.startsWith('/settings/command')}
+                  />
+                )}
+              </>
             )}
           </>
         )}
@@ -126,17 +133,19 @@ const SettingsMenu = () => {
           <MenuItem title={t('settingsSupport')} link={supportLink} icon={<HelpIcon />} />
         )}
       </List>
-      {manager && (
+      {(manager || admin) && (
         <>
           <Divider />
           <List>
-            <MenuItem
-              title={t('serverAnnouncement')}
-              link="/settings/announcement"
-              icon={<CampaignIcon />}
-              selected={location.pathname === '/settings/announcement'}
-            />
-            {admin && (
+            {isLayla && (
+              <MenuItem
+                title={t('serverAnnouncement')}
+                link="/settings/announcement"
+                icon={<CampaignIcon />}
+                selected={location.pathname === '/settings/announcement'}
+              />
+            )}
+            {admin && isLayla && (
               <MenuItem
                 title={t('settingsServer')}
                 link="/settings/server"
@@ -150,7 +159,7 @@ const SettingsMenu = () => {
               icon={<PeopleIcon />}
               selected={
                 location.pathname.startsWith('/settings/user') &&
-                location.pathname !== `/settings/user/${userId}`
+                location.pathname !== `/settings/user/${user.id}`
               }
             />
           </List>

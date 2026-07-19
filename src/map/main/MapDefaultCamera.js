@@ -18,7 +18,7 @@ const MapDefaultCamera = ({ mapReady }) => {
     if (!mapReady || initialized) return;
     if (selectedDeviceId) {
       const position = positions[selectedDeviceId];
-      if (position) {
+      if (position && (position.latitude !== 0 || position.longitude !== 0)) {
         map.jumpTo({
           center: [position.longitude, position.latitude],
           zoom: Math.max(defaultZoom > 0 ? defaultZoom : map.getZoom(), 10),
@@ -33,7 +33,9 @@ const MapDefaultCamera = ({ mapReady }) => {
         });
         setInitialized(true);
       } else {
-        const coordinates = Object.values(positions).map((item) => [item.longitude, item.latitude]);
+        const coordinates = Object.values(positions)
+          .filter((item) => item.latitude !== 0 || item.longitude !== 0)
+          .map((item) => [item.longitude, item.latitude]);
         if (coordinates.length > 1) {
           const bounds = coordinates.reduce(
             (bounds, item) => bounds.extend(item),
@@ -52,6 +54,13 @@ const MapDefaultCamera = ({ mapReady }) => {
             zoom: Math.max(defaultZoom > 0 ? defaultZoom : map.getZoom(), 10),
           });
           setInitialized(true);
+        } else {
+          // Default to Indonesia center if no positions found
+          map.jumpTo({
+            center: [118.0, -2.5],
+            zoom: 5,
+          });
+          // Do not set initialized to true here so we can still zoom to devices when they load
         }
       }
     }

@@ -19,10 +19,10 @@ const MapCamera = ({ latitude, longitude, positions, coordinates }) => {
           duration: 0,
         });
       }
-    } else {
-      map.jumpTo({
+    } else if (latitude && longitude) {
+      map.easeTo({
         center: [longitude, latitude],
-        zoom: Math.max(map.getZoom(), 10),
+        zoom: Math.max(map.getZoom(), 15),
       });
     }
   }, [latitude, longitude, positions, coordinates]);

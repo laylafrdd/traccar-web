@@ -9,9 +9,14 @@ import { makeStyles } from 'tss-react/mui';
 import RemoveDialog from '../../common/components/RemoveDialog';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 
-const useStyles = makeStyles()(() => ({
+const useStyles = makeStyles()((theme) => ({
   row: {
     display: 'flex',
+    justifyContent: 'center',
+    gap: theme.spacing(1),
+  },
+  deleteIcon: {
+    color: theme.palette.error.main,
   },
 }));
 
@@ -22,6 +27,7 @@ const CollectionActions = ({
   setTimestamp,
   customActions,
   readonly,
+  onEdit,
 }) => {
   const theme = useTheme();
   const { classes } = useStyles();
@@ -34,7 +40,11 @@ const CollectionActions = ({
   const [removing, setRemoving] = useState(false);
 
   const handleEdit = () => {
-    navigate(`${editPath}/${itemId}`);
+    if (onEdit) {
+      onEdit(itemId);
+    } else {
+      navigate(`${editPath}/${itemId}`);
+    }
     setMenuAnchorEl(null);
   };
 
@@ -98,7 +108,7 @@ const CollectionActions = ({
               )}
               <Tooltip title={t('sharedRemove')}>
                 <IconButton size="small" onClick={handleRemove}>
-                  <DeleteIcon fontSize="small" />
+                  <DeleteIcon fontSize="small" className={classes.deleteIcon} />
                 </IconButton>
               </Tooltip>
             </>

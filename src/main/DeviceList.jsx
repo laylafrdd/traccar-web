@@ -1,22 +1,40 @@
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
-import { List } from 'react-window';
+import { Box } from '@mui/material';
 import { devicesActions } from '../store';
 import { useEffectAsync } from '../reactHelper';
 import DeviceRow from './DeviceRow';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
+const DEVICE_LIST_REFRESH_INTERVAL = 60000;
+
+const useStyles = makeStyles()(() => ({
+  listContainer: {
+    display: 'flex',
+    width: '100%',
     height: '100%',
-    direction: theme.direction,
-  },
-  listInner: {
-    position: 'relative',
-    margin: theme.spacing(1.5, 0),
+    overflowX: 'auto',
+    overflowY: 'hidden',
+    gap: '8px',
+    padding: '0 8px 12px 8px',
+    '&::-webkit-scrollbar': {
+      height: '5px',
+    },
+    '&::-webkit-scrollbar-track': {
+      backgroundColor: 'transparent',
+    },
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: '#0F4F48',
+      borderRadius: '10px',
+      '&:hover': {
+        backgroundColor: '#129661',
+      },
+    },
   },
 }));
+
+const EMPTY_STYLE = {};
 
 const DeviceList = ({ devices }) => {
   const { classes } = useStyles();
@@ -25,7 +43,7 @@ const DeviceList = ({ devices }) => {
   const [, setTime] = useState(Date.now());
 
   useEffect(() => {
-    const interval = setInterval(() => setTime(Date.now()), 60000);
+    const interval = setInterval(() => setTime(Date.now()), DEVICE_LIST_REFRESH_INTERVAL);
     return () => {
       clearInterval(interval);
     };
@@ -37,14 +55,11 @@ const DeviceList = ({ devices }) => {
   }, []);
 
   return (
-    <List
-      className={classes.list}
-      rowComponent={DeviceRow}
-      rowCount={devices.length}
-      rowHeight={72}
-      rowProps={{ devices }}
-      overscanCount={5}
-    />
+    <Box className={classes.listContainer}>
+      {devices.map((device, index) => (
+        <DeviceRow key={device.id} devices={devices} index={index} style={EMPTY_STYLE} />
+      ))}
+    </Box>
   );
 };
 

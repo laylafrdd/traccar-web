@@ -198,11 +198,17 @@ const TripReportPage = () => {
             latitude={item.startLat}
             longitude={item.startLon}
             originalAddress={value}
+            updateWhenEmpty
           />
         );
       case 'endAddress':
         return (
-          <AddressValue latitude={item.endLat} longitude={item.endLon} originalAddress={value} />
+          <AddressValue
+            latitude={item.endLat}
+            longitude={item.endLon}
+            originalAddress={value}
+            updateWhenEmpty
+          />
         );
       default:
         return value;

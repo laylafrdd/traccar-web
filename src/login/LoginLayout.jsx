@@ -1,60 +1,120 @@
-import { useMediaQuery, Paper } from '@mui/material';
+import { Box } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
-import { useTheme } from '@mui/material/styles';
-import LogoImage from './LogoImage';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
-    display: 'flex',
-    height: '100%',
-  },
-  sidebar: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    background: theme.palette.primary.main,
-    paddingBottom: theme.spacing(5),
-    width: theme.dimensions.sidebarWidth,
-    [theme.breakpoints.down('lg')]: {
-      width: theme.dimensions.sidebarWidthTablet,
-    },
-    [theme.breakpoints.down('sm')]: {
-      width: '0px',
-    },
-  },
-  paper: {
+    minHeight: '100vh',
+    backgroundColor: theme.palette.background.paper,
     display: 'flex',
     flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flex: 1,
-    boxShadow: '-2px 0px 16px rgba(0, 0, 0, 0.25)',
-    [theme.breakpoints.up('lg')]: {
-      padding: theme.spacing(0, 25, 0, 0),
+    fontFamily: "'Poppins', sans-serif",
+    overflowX: 'hidden',
+    position: 'relative',
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '50%',
+      height: '100%',
+      backgroundImage: `radial-gradient(${theme.palette.mode === 'dark' ? '#333333' : '#dcdcdc'} 1px, transparent 1px)`,
+      backgroundSize: '30px 30px',
+      zIndex: 0,
+    },
+    [theme.breakpoints.down('md')]: {
+      '&::before': {
+        width: '100%',
+      },
     },
   },
-  form: {
-    maxWidth: theme.spacing(52),
-    padding: theme.spacing(5),
+  navbar: {
+    padding: theme.spacing(4, 2, 0, 8),
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 2,
     width: '100%',
+    [theme.breakpoints.down('md')]: {
+      padding: theme.spacing(2, 3),
+    },
+  },
+  content: {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    padding: theme.spacing(0, 0, 4, 8),
+    zIndex: 2,
+    width: '100%',
+    boxSizing: 'border-box',
+    [theme.breakpoints.down('md')]: {
+      flexDirection: 'column',
+      padding: theme.spacing(4, 3),
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    [theme.breakpoints.down('sm')]: {
+      padding: theme.spacing(4, 2),
+    },
+  },
+  formContainer: {
+    flex: 1,
+    maxWidth: '800px',
+    width: '100%',
+    [theme.breakpoints.down('md')]: {
+      maxWidth: '100%',
+      marginBottom: theme.spacing(6),
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+    },
+  },
+  imageContainer: {
+    flex: 1.4,
+    display: 'flex',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-start',
+    position: 'relative',
+    height: '100%',
+    marginTop: '60px',
+    [theme.breakpoints.down('md')]: {
+      display: 'none',
+    },
+  },
+  illustration: {
+    width: 'auto',
+    maxWidth: '100%',
+    height: '85vh',
+    objectFit: 'contain',
+    objectPosition: 'right center',
   },
 }));
 
 const LoginLayout = ({ children }) => {
   const { classes } = useStyles();
-  const theme = useTheme();
 
   return (
-    <main className={classes.root}>
-      <div className={classes.sidebar}>
-        {!useMediaQuery(theme.breakpoints.down('lg')) && (
-          <LogoImage color={theme.palette.secondary.contrastText} />
-        )}
-      </div>
-      <Paper className={classes.paper}>
-        <form className={classes.form}>{children}</form>
-      </Paper>
-    </main>
+    <Box className={classes.root}>
+      <nav className={classes.navbar}></nav>
+
+      <main className={classes.content}>
+        <Box
+          className={classes.formContainer}
+          sx={{
+            animation: 'fadeIn 0.8s ease-out',
+            '@keyframes fadeIn': {
+              '0%': { opacity: 0, transform: 'translateY(20px)' },
+              '100%': { opacity: 1, transform: 'translateY(0)' },
+            },
+          }}
+        >
+          {children}
+        </Box>
+
+        <Box className={classes.imageContainer}>
+          <img src="/login.png" alt="Login Illustration" className={classes.illustration} />
+        </Box>
+      </main>
+    </Box>
   );
 };
 

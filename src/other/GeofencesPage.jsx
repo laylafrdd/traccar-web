@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Divider, Typography, IconButton, Toolbar, Paper } from '@mui/material';
-import Tooltip from '@mui/material/Tooltip';
+import { Box, Divider, Typography, IconButton, Paper, Tooltip } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { useNavigate } from 'react-router-dom';
@@ -13,8 +12,9 @@ import { useTranslation } from '../common/components/LocalizationProvider';
 import MapGeocoder from '../map/geocoder/MapGeocoder';
 import { errorsActions } from '../store';
 import MapScale from '../map/MapScale';
-import BackIcon from '../common/components/BackIcon';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import PageLayout from '../common/components/PageLayout';
+import SettingsMenu from '../settings/components/SettingsMenu';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -91,44 +91,52 @@ const GeofencesPage = () => {
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.content}>
-        <Paper square className={classes.drawer}>
-          <Toolbar>
-            <IconButton edge="start" sx={{ mr: 2 }} onClick={() => navigate(-1)}>
-              <BackIcon />
-            </IconButton>
-            <Typography variant="h6" className={classes.title}>
-              {t('sharedGeofences')}
-            </Typography>
-            <label htmlFor="upload-gpx">
-              <input
-                accept=".gpx"
-                id="upload-gpx"
-                type="file"
-                className={classes.fileInput}
-                onChange={handleFile}
-              />
-              <IconButton edge="end" component="span" onClick={() => {}}>
-                <Tooltip title={t('sharedUpload')}>
-                  <UploadFileIcon />
-                </Tooltip>
-              </IconButton>
-            </label>
-          </Toolbar>
-          <Divider />
-          <GeofencesList onGeofenceSelected={setSelectedGeofenceId} />
-        </Paper>
-        <div className={classes.mapContainer}>
-          <MapView>
-            <MapGeofenceEdit selectedGeofenceId={selectedGeofenceId} />
-          </MapView>
-          <MapScale />
-          <MapCurrentLocation />
-          <MapGeocoder />
+    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'sharedGeofences']}>
+      <div className={classes.root}>
+        <div className={classes.content}>
+          <Paper
+            square
+            className={classes.drawer}
+            sx={{ boxShadow: 'none', borderRight: '1px solid #e0e0e0' }}
+          >
+            <Box
+              sx={{ p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+            >
+              <Typography
+                variant="h6"
+                sx={{ fontSize: '1rem', fontWeight: 700, fontFamily: "'Poppins', sans-serif" }}
+              >
+                {t('sharedGeofences')}
+              </Typography>
+              <label htmlFor="upload-gpx">
+                <input
+                  accept=".gpx"
+                  id="upload-gpx"
+                  type="file"
+                  className={classes.fileInput}
+                  onChange={handleFile}
+                />
+                <IconButton edge="end" component="span" onClick={() => {}}>
+                  <Tooltip title={t('sharedUpload')}>
+                    <UploadFileIcon sx={{ fontSize: '1.2rem' }} />
+                  </Tooltip>
+                </IconButton>
+              </label>
+            </Box>
+            <Divider />
+            <GeofencesList onGeofenceSelected={setSelectedGeofenceId} />
+          </Paper>
+          <div className={classes.mapContainer}>
+            <MapView>
+              <MapGeofenceEdit selectedGeofenceId={selectedGeofenceId} />
+            </MapView>
+            <MapScale />
+            <MapCurrentLocation />
+            <MapGeocoder />
+          </div>
         </div>
       </div>
-    </div>
+    </PageLayout>
   );
 };
 

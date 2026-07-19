@@ -6,6 +6,7 @@ export class SwitcherControl {
     this.onSwitch = onSwitch;
     this.onAfterSwitch = onAfterSwitch;
     this.onDocumentClick = this.onDocumentClick.bind(this);
+    this._styleButtonHandler = null;
     this.styles = [];
     this.currentStyle = null;
   }
@@ -27,6 +28,8 @@ export class SwitcherControl {
     if (!selectedStyle) {
       selectedStyle = this.styles[0].id;
     }
+
+    if (!this.mapStyleContainer) return;
 
     while (this.mapStyleContainer.firstChild) {
       this.mapStyleContainer.removeChild(this.mapStyleContainer.firstChild);
@@ -93,13 +96,18 @@ export class SwitcherControl {
     this.mapStyleContainer.classList.add('maplibregl-style-list');
     this.styleButton.classList.add('maplibregl-ctrl-icon');
     this.styleButton.classList.add('maplibregl-style-switcher');
-    this.styleButton.addEventListener('click', () => {
+    this._styleButtonHandler = () => {
       this.styleButton.style.display = 'none';
       this.mapStyleContainer.style.display = 'block';
-    });
+    };
+    this.styleButton.addEventListener('click', this._styleButtonHandler);
     document.addEventListener('click', this.onDocumentClick);
     this.controlContainer.appendChild(this.styleButton);
     this.controlContainer.appendChild(this.mapStyleContainer);
+
+    // Hide the switcher button initially
+    this.styleButton.style.display = 'none';
+
     return this.controlContainer;
   }
 
@@ -112,7 +120,7 @@ export class SwitcherControl {
     ) {
       return;
     }
-    this.styleButton.removeEventListener('click', this.onDocumentClick);
+    this.styleButton.removeEventListener('click', this._styleButtonHandler);
     this.controlContainer.parentNode.removeChild(this.controlContainer);
     document.removeEventListener('click', this.onDocumentClick);
     this.map = undefined;

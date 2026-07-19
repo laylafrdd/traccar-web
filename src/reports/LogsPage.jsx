@@ -10,13 +10,14 @@ import {
   IconButton,
   Tooltip,
 } from '@mui/material';
-import { makeStyles } from 'tss-react/mui';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import ReportsMenu from './components/ReportsMenu';
 import { sessionActions } from '../store';
+import useReportStyles from './common/useReportStyles';
 
 const useStyles = makeStyles()((theme) => ({
   columnAction: {
@@ -27,6 +28,7 @@ const useStyles = makeStyles()((theme) => ({
 
 const LogsPage = () => {
   const { classes } = useStyles();
+  const { classes: reportClasses } = useReportStyles();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const t = useTranslation();
@@ -45,42 +47,44 @@ const LogsPage = () => {
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'sharedLogs']}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell className={classes.columnAction} />
-            <TableCell>{t('deviceIdentifier')}</TableCell>
-            <TableCell>{t('positionProtocol')}</TableCell>
-            <TableCell>{t('commandData')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((item, index) => (
-            <TableRow key={index}>
-              <TableCell className={classes.columnAction} padding="none">
-                {item.deviceId ? (
-                  <IconButton color="success" size="small" disabled>
-                    <CheckCircleOutlineIcon fontSize="small" />
-                  </IconButton>
-                ) : (
-                  <Tooltip title={t('loginRegister')}>
-                    <IconButton
-                      color="error"
-                      size="small"
-                      onClick={() => registerDevice(item.uniqueId)}
-                    >
-                      <HelpOutlineIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </TableCell>
-              <TableCell>{item.uniqueId}</TableCell>
-              <TableCell>{item.protocol}</TableCell>
-              <TableCell>{item.data}</TableCell>
+      <div className={reportClasses.containerMain}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell className={classes.columnAction} />
+              <TableCell>{t('deviceIdentifier')}</TableCell>
+              <TableCell>{t('positionProtocol')}</TableCell>
+              <TableCell>{t('commandData')}</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {items.map((item, index) => (
+              <TableRow key={index}>
+                <TableCell className={classes.columnAction} padding="none">
+                  {item.deviceId ? (
+                    <IconButton color="success" size="small" disabled>
+                      <CheckCircleOutlineIcon fontSize="small" />
+                    </IconButton>
+                  ) : (
+                    <Tooltip title={t('loginRegister')}>
+                      <IconButton
+                        color="error"
+                        size="small"
+                        onClick={() => registerDevice(item.uniqueId)}
+                      >
+                        <HelpOutlineIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </TableCell>
+                <TableCell>{item.uniqueId}</TableCell>
+                <TableCell>{item.protocol}</TableCell>
+                <TableCell>{item.data}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </PageLayout>
   );
 };

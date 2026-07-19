@@ -1,6 +1,7 @@
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import MainPage from './main/MainPage';
+import OverviewPage from './main/OverviewPage';
 import CombinedReportPage from './reports/CombinedReportPage';
 import PositionsReportPage from './reports/PositionsReportPage';
 import ServerPage from './settings/ServerPage';
@@ -55,10 +56,13 @@ import SharePage from './settings/SharePage';
 import AnnouncementPage from './settings/AnnouncementPage';
 import EmulatorPage from './other/EmulatorPage';
 import Loader from './common/components/Loader';
+import TasksPage from './tasks/TasksPage';
 import { generateLoginToken } from './common/components/NativeInterface';
 import { useLocalization } from './common/components/LocalizationProvider';
 import fetchOrThrow from './common/util/fetchOrThrow';
 import AuditPage from './reports/AuditPage';
+import LandingPage from './login/LandingPage';
+import { useSelector } from 'react-redux';
 
 const Navigation = () => {
   const dispatch = useDispatch();
@@ -107,6 +111,8 @@ const Navigation = () => {
     setSearchParams(newParams, { replace: true });
   }, [hasQueryParams, searchParams, setSearchParams]);
 
+  const user = useSelector((state) => state.session.user);
+
   if (hasQueryParams) {
     return <Loader />;
   }
@@ -117,13 +123,13 @@ const Navigation = () => {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/change-server" element={<ChangeServerPage />} />
       <Route path="/" element={<App />}>
-        <Route index element={<MainPage />} />
+        <Route index element={user ? <MainPage /> : <LandingPage />} />
+        <Route path="overview" element={<OverviewPage />} />
 
         <Route path="position/:id" element={<PositionPage />} />
         <Route path="network/:positionId" element={<NetworkPage />} />
         <Route path="event/:id" element={<EventPage />} />
         <Route path="replay" element={<ReplayPage />} />
-        <Route path="geofences" element={<GeofencesPage />} />
         <Route path="emulator" element={<EmulatorPage />} />
 
         <Route path="settings">
@@ -149,6 +155,7 @@ const Navigation = () => {
           <Route path="driver" element={<DriverPage />} />
           <Route path="geofence/:id" element={<GeofencePage />} />
           <Route path="geofence" element={<GeofencePage />} />
+          <Route path="geofences" element={<GeofencesPage />} />
           <Route path="groups" element={<GroupsPage />} />
           <Route path="group/:id/connections" element={<GroupConnectionsPage />} />
           <Route path="group/:id/command" element={<CommandGroupPage />} />
@@ -182,6 +189,8 @@ const Navigation = () => {
           <Route path="audit" element={<AuditPage />} />
           <Route path="logs" element={<LogsPage />} />
         </Route>
+
+        <Route path="tasks" element={<TasksPage />} />
       </Route>
     </Routes>
   );

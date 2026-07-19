@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Paper,
@@ -11,161 +11,203 @@ import {
   Badge,
 } from '@mui/material';
 
-import DescriptionIcon from '@mui/icons-material/Description';
-import SettingsIcon from '@mui/icons-material/Settings';
-import MapIcon from '@mui/icons-material/Map';
-import PersonIcon from '@mui/icons-material/Person';
-import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-
-import { sessionActions } from '../../store';
 import { useTranslation } from './LocalizationProvider';
 import { useRestriction } from '../util/permissions';
-import { nativePostMessage } from './NativeInterface';
 
 const BottomMenu = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const dispatch = useDispatch();
   const t = useTranslation();
 
   const readonly = useRestriction('readonly');
-  const disableReports = useRestriction('disableReports');
-  const devices = useSelector((state) => state.devices.items);
-  const user = useSelector((state) => state.session.user);
   const socket = useSelector((state) => state.session.socket);
+
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
 
-  const [anchorEl, setAnchorEl] = useState(null);
+  const [anchorData, setAnchorData] = useState(null);
+  const [anchorReports, setAnchorReports] = useState(null);
 
   const currentSelection = () => {
-    if (location.pathname === `/settings/user/${user.id}`) {
-      return 'account';
-    }
-    if (location.pathname.startsWith('/settings')) {
-      return 'settings';
-    }
-    if (location.pathname.startsWith('/reports')) {
+    if (location.pathname === '/overview') return 'overview';
+    if (location.pathname === '/') return 'map';
+    if (location.pathname.startsWith('/settings')) return 'data';
+    if (location.pathname.startsWith('/reports') || location.pathname === '/replay')
       return 'reports';
-    }
-    if (location.pathname === '/') {
-      return 'map';
-    }
     return null;
-  };
-
-  const handleAccount = () => {
-    setAnchorEl(null);
-    navigate(`/settings/user/${user.id}`);
-  };
-
-  const handleLogout = async () => {
-    setAnchorEl(null);
-
-    const notificationToken = window.localStorage.getItem('notificationToken');
-    if (notificationToken && !user.readonly) {
-      window.localStorage.removeItem('notificationToken');
-      const tokens = user.attributes.notificationTokens?.split(',') || [];
-      if (tokens.includes(notificationToken)) {
-        const updatedUser = {
-          ...user,
-          attributes: {
-            ...user.attributes,
-            notificationTokens:
-              tokens.length > 1
-                ? tokens.filter((it) => it !== notificationToken).join(',')
-                : undefined,
-          },
-        };
-        await fetch(`/api/users/${user.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updatedUser),
-        });
-      }
-    }
-
-    await fetch('/api/session', { method: 'DELETE' });
-    nativePostMessage('logout');
-    navigate('/login');
-    dispatch(sessionActions.updateUser(null));
   };
 
   const handleSelection = (event, value) => {
     switch (value) {
+      case 'overview':
+        navigate('/overview');
+        break;
       case 'map':
         navigate('/');
         break;
-      case 'reports': {
-        let id = selectedDeviceId;
-        if (id == null) {
-          const deviceIds = Object.keys(devices);
-          if (deviceIds.length === 1) {
-            id = deviceIds[0];
-          }
-        }
-
-        if (id != null) {
-          navigate(`/reports/combined?deviceId=${id}`);
-        } else {
-          navigate('/reports/combined');
-        }
+      case 'data':
+        setAnchorData(event.currentTarget);
         break;
-      }
-      case 'settings':
-        navigate('/settings/preferences?menu=true');
-        break;
-      case 'account':
-        setAnchorEl(event.currentTarget);
-        break;
-      case 'logout':
-        handleLogout();
+      case 'reports':
+        setAnchorReports(event.currentTarget);
         break;
       default:
         break;
     }
   };
 
+  const dataSubItems = [
+    { label: t('deviceTitle'), path: '/settings/devices' },
+    { label: t('settingsGroups'), path: '/settings/groups' },
+    { label: t('sharedDrivers'), path: '/settings/drivers' },
+    { label: t('settingsUsers'), path: '/settings/users' },
+    { label: t('deviceShare'), path: `/settings/device/${selectedDeviceId}/share` },
+  ];
+
+  const reportSubItems = [
+    { label: t('reportTrips'), path: '/reports/trips' },
+    { label: t('reportChart'), path: '/reports/chart' },
+    { label: t('reportReplay'), path: '/replay' },
+    { label: t('reportPositions'), path: '/reports/route' },
+  ];
+
+  const handleSubNavigate = (path) => {
+    setAnchorData(null);
+    setAnchorReports(null);
+    navigate(path);
+  };
+
   return (
-    <Paper square elevation={3}>
-      <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels>
+    <Paper square elevation={3} sx={{ borderTop: '1px solid #e0e0e0' }}>
+      <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels={false}>
         <BottomNavigationAction
-          label={t('mapTitle')}
+          icon={
+            <img
+              src="/icon/overview.png"
+              alt=""
+              style={{
+                width: 24,
+                height: 24,
+                filter:
+                  currentSelection() === 'overview'
+                    ? 'brightness(0) saturate(100%) invert(24%) sepia(21%) saturate(2255%) hue-rotate(130deg) brightness(91%) contrast(96%)'
+                    : 'grayscale(1) opacity(0.4)',
+                transition: 'all 0.3s ease',
+              }}
+            />
+          }
+          value="overview"
+        />
+        <BottomNavigationAction
           icon={
             <Badge color="error" variant="dot" overlap="circular" invisible={socket !== false}>
-              <MapIcon />
+              <img
+                src="/icon/live_maps.png"
+                alt=""
+                style={{
+                  width: 24,
+                  height: 24,
+                  filter:
+                    currentSelection() === 'map'
+                      ? 'brightness(0) saturate(100%) invert(24%) sepia(21%) saturate(2255%) hue-rotate(130deg) brightness(91%) contrast(96%)'
+                      : 'grayscale(1) opacity(0.4)',
+                  transition: 'all 0.3s ease',
+                }}
+              />
             </Badge>
           }
           value="map"
         />
-        {!disableReports && (
+        {!readonly && (
           <BottomNavigationAction
-            label={t('reportTitle')}
-            icon={<DescriptionIcon />}
+            icon={
+              <img
+                src="/icon/data_management.png"
+                alt=""
+                style={{
+                  width: 24,
+                  height: 24,
+                  filter:
+                    currentSelection() === 'data'
+                      ? 'brightness(0) saturate(100%) invert(24%) sepia(21%) saturate(2255%) hue-rotate(130deg) brightness(91%) contrast(96%)'
+                      : 'grayscale(1) opacity(0.4)',
+                  transition: 'all 0.3s ease',
+                }}
+              />
+            }
+            value="data"
+          />
+        )}
+        {!readonly && (
+          <BottomNavigationAction
+            icon={
+              <img
+                src="/icon/reports.png"
+                alt=""
+                style={{
+                  width: 24,
+                  height: 24,
+                  filter:
+                    currentSelection() === 'reports'
+                      ? 'brightness(0) saturate(100%) invert(24%) sepia(21%) saturate(2255%) hue-rotate(130deg) brightness(91%) contrast(96%)'
+                      : 'grayscale(1) opacity(0.4)',
+                  transition: 'all 0.3s ease',
+                }}
+              />
+            }
             value="reports"
           />
         )}
-        <BottomNavigationAction
-          label={t('settingsTitle')}
-          icon={<SettingsIcon />}
-          value="settings"
-        />
-        {readonly ? (
-          <BottomNavigationAction
-            label={t('loginLogout')}
-            icon={<ExitToAppIcon />}
-            value="logout"
-          />
-        ) : (
-          <BottomNavigationAction label={t('settingsUser')} icon={<PersonIcon />} value="account" />
-        )}
       </BottomNavigation>
-      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-        <MenuItem onClick={handleAccount}>
-          <Typography color="textPrimary">{t('settingsUser')}</Typography>
-        </MenuItem>
-        <MenuItem onClick={handleLogout}>
-          <Typography color="error">{t('loginLogout')}</Typography>
-        </MenuItem>
+
+      {/* Data Management Sub Menu */}
+      <Menu
+        anchorEl={anchorData}
+        open={Boolean(anchorData)}
+        onClose={() => setAnchorData(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        PaperProps={{
+          sx: { borderRadius: '12px', minWidth: 180, boxShadow: '0 -4px 20px rgba(0,0,0,0.1)' },
+        }}
+      >
+        <Typography variant="overline" sx={{ px: 2, py: 1, color: '#999', fontWeight: 600 }}>
+          {t('navigationDataManagement')}
+        </Typography>
+        {dataSubItems.map((item) => (
+          <MenuItem
+            key={item.label}
+            onClick={() => handleSubNavigate(item.path)}
+            disabled={item.path.includes('undefined')}
+            sx={{ fontSize: '0.85rem', py: 1.2, fontFamily: 'Poppins' }}
+          >
+            {item.label}
+          </MenuItem>
+        ))}
+      </Menu>
+
+      {/* Reports Sub Menu */}
+      <Menu
+        anchorEl={anchorReports}
+        open={Boolean(anchorReports)}
+        onClose={() => setAnchorReports(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        PaperProps={{
+          sx: { borderRadius: '12px', minWidth: 180, boxShadow: '0 -4px 20px rgba(0,0,0,0.1)' },
+        }}
+      >
+        <Typography variant="overline" sx={{ px: 2, py: 1, color: '#999', fontWeight: 600 }}>
+          {t('reportTitle')}
+        </Typography>
+        {reportSubItems.map((item) => (
+          <MenuItem
+            key={item.label}
+            onClick={() => handleSubNavigate(item.path)}
+            sx={{ fontSize: '0.85rem', py: 1.2, fontFamily: 'Poppins' }}
+          >
+            {item.label}
+          </MenuItem>
+        ))}
       </Menu>
     </Paper>
   );

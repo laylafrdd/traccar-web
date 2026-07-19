@@ -1,4 +1,4 @@
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import { FormControl, MenuItem, Select, Typography } from '@mui/material';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import useReportStyles from '../common/useReportStyles';
 
@@ -8,14 +8,23 @@ const ColumnSelect = ({ columns, setColumns, columnsArray, rawValues, disabled }
 
   return (
     <div className={classes.filterItem}>
-      <FormControl fullWidth>
-        <InputLabel>{t('sharedColumns')}</InputLabel>
+      <Typography
+        sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 1, letterSpacing: '0.05em', color: '#333' }}
+      >
+        {t('sharedColumns').toUpperCase()}
+      </Typography>
+      <FormControl fullWidth size="small">
         <Select
-          label={t('sharedColumns')}
           value={columns}
+          size="small"
           onChange={(e) => setColumns(e.target.value)}
           multiple
           disabled={disabled}
+          sx={{
+            backgroundColor: '#f5f7f5',
+            borderRadius: '4px',
+            '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+          }}
         >
           {columnsArray.map(([key, string]) => (
             <MenuItem key={key} value={key}>

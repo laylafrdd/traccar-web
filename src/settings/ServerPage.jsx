@@ -46,7 +46,7 @@ const ServerPage = () => {
   const serverAttributes = useServerAttributes(t);
 
   const original = useSelector((state) => state.session.server);
-  const [item, setItem] = useState({ ...original });
+  const [item, setItem] = useState(original ? { ...original } : {});
 
   const handleFileChange = useCatch(async (newFile) => {
     if (newFile) {

@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import {
   Toolbar,
   IconButton,
@@ -17,22 +16,50 @@ import {
   Badge,
   ListItemButton,
   ListItemText,
-  Tooltip,
+  Box,
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
-import { useTheme } from '@mui/material/styles';
-import MapIcon from '@mui/icons-material/Map';
-import DnsIcon from '@mui/icons-material/Dns';
-import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import TuneIcon from '@mui/icons-material/Tune';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import { useDeviceReadonly } from '../common/util/permissions';
 import DeviceRow from './DeviceRow';
 
 const useStyles = makeStyles()((theme) => ({
-  toolbar: {
+  root: {
     display: 'flex',
-    gap: theme.spacing(1),
+    width: '100%',
+  },
+  toolbar: {
+    padding: '0 !important',
+    minHeight: 'auto !important',
+    flex: 1,
+    maxWidth: '400px',
+  },
+  input: {
+    fontSize: '0.8rem',
+    backgroundColor: theme.palette.mode === 'dark' ? '#1e2421' : '#f5f8f6',
+    borderRadius: '10px',
+    color: theme.palette.text.primary,
+    '& .MuiOutlinedInput-input': {
+      padding: '10px 14px',
+      color: theme.palette.mode === 'dark' ? '#fff' : '#104437',
+      fontWeight: 500,
+    },
+    letterSpacing: '0.01em',
+    height: '44px',
+    '&.Mui-focused': {
+      backgroundColor: theme.palette.mode === 'dark' ? '#252b28' : '#e8eeea',
+      boxShadow: '0 2px 8px rgba(15,79,72,0.08)',
+    },
+    '& .MuiOutlinedInput-notchedOutline': {
+      border: 'none',
+    },
+    '&:hover .MuiOutlinedInput-notchedOutline': {
+      border: 'none',
+    },
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+      border: 'none',
+    },
   },
   filterPanel: {
     display: 'flex',
@@ -57,11 +84,7 @@ const MainToolbar = ({
   setFilterMap,
 }) => {
   const { classes } = useStyles();
-  const theme = useTheme();
-  const navigate = useNavigate();
   const t = useTranslation();
-
-  const deviceReadonly = useDeviceReadonly();
 
   const groups = useSelector((state) => state.groups.items);
   const devices = useSelector((state) => state.devices.items);
@@ -75,133 +98,133 @@ const MainToolbar = ({
     Object.values(devices).filter((d) => d.status === status).length;
 
   return (
-    <Toolbar ref={toolbarRef} className={classes.toolbar}>
-      <IconButton edge="start" onClick={() => setDevicesOpen(!devicesOpen)}>
-        {devicesOpen ? <MapIcon /> : <DnsIcon />}
-      </IconButton>
-      <OutlinedInput
-        ref={inputRef}
-        placeholder={t('sharedSearchDevices')}
-        value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
-        onFocus={() => setDevicesAnchorEl(toolbarRef.current)}
-        onBlur={() => setDevicesAnchorEl(null)}
-        endAdornment={
-          <InputAdornment position="end">
-            <IconButton size="small" edge="end" onClick={() => setFilterAnchorEl(inputRef.current)}>
-              <Badge
-                color="info"
-                variant="dot"
-                invisible={!filter.statuses.length && !filter.groups.length}
+    <Box className={classes.root}>
+      <Toolbar ref={toolbarRef} className={classes.toolbar}>
+        <OutlinedInput
+          ref={inputRef}
+          placeholder={t('sharedSearchDevices')}
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          onFocus={() => setDevicesAnchorEl(toolbarRef.current)}
+          onBlur={() => setDevicesAnchorEl(null)}
+          className={classes.input}
+          startAdornment={
+            <InputAdornment position="start">
+              <SearchIcon sx={{ color: '#104437', fontSize: '1.0rem' }} />
+            </InputAdornment>
+          }
+          endAdornment={
+            <InputAdornment position="end">
+              <IconButton
+                size="small"
+                edge="end"
+                onClick={() => setFilterAnchorEl(inputRef.current)}
               >
-                <TuneIcon fontSize="small" />
-              </Badge>
-            </IconButton>
-          </InputAdornment>
-        }
-        size="small"
-        fullWidth
-      />
-      <Popover
-        open={!!devicesAnchorEl && !devicesOpen}
-        anchorEl={devicesAnchorEl}
-        onClose={() => setDevicesAnchorEl(null)}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: Number(theme.spacing(2).slice(0, -2)),
-        }}
-        marginThreshold={0}
-        slotProps={{
-          paper: {
-            style: { width: `calc(${toolbarRef.current?.clientWidth}px - ${theme.spacing(4)})` },
-          },
-        }}
-        elevation={1}
-        disableAutoFocus
-        disableEnforceFocus
-      >
-        {filteredDevices.slice(0, 3).map((_, index) => (
-          <DeviceRow key={filteredDevices[index].id} devices={filteredDevices} index={index} />
-        ))}
-        {filteredDevices.length > 3 && (
-          <ListItemButton alignItems="center" onClick={() => setDevicesOpen(true)}>
-            <ListItemText primary={t('notificationAlways')} style={{ textAlign: 'center' }} />
-          </ListItemButton>
-        )}
-      </Popover>
-      <Popover
-        open={!!filterAnchorEl}
-        anchorEl={filterAnchorEl}
-        onClose={() => setFilterAnchorEl(null)}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
-      >
-        <div className={classes.filterPanel}>
-          <FormControl>
-            <InputLabel>{t('deviceStatus')}</InputLabel>
-            <Select
-              label={t('deviceStatus')}
-              value={filter.statuses}
-              onChange={(e) => setFilter({ ...filter, statuses: e.target.value })}
-              multiple
-            >
-              <MenuItem value="online">{`${t('deviceStatusOnline')} (${deviceStatusCount('online')})`}</MenuItem>
-              <MenuItem value="offline">{`${t('deviceStatusOffline')} (${deviceStatusCount('offline')})`}</MenuItem>
-              <MenuItem value="unknown">{`${t('deviceStatusUnknown')} (${deviceStatusCount('unknown')})`}</MenuItem>
-            </Select>
-          </FormControl>
-          <FormControl>
-            <InputLabel>{t('settingsGroups')}</InputLabel>
-            <Select
-              label={t('settingsGroups')}
-              value={filter.groups}
-              onChange={(e) => setFilter({ ...filter, groups: e.target.value })}
-              multiple
-            >
-              {Object.values(groups)
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((group) => (
-                  <MenuItem key={group.id} value={group.id}>
-                    {group.name}
-                  </MenuItem>
-                ))}
-            </Select>
-          </FormControl>
-          <FormControl>
-            <InputLabel>{t('sharedSortBy')}</InputLabel>
-            <Select
-              label={t('sharedSortBy')}
-              value={filterSort}
-              onChange={(e) => setFilterSort(e.target.value)}
-              displayEmpty
-            >
-              <MenuItem value="">{'\u00a0'}</MenuItem>
-              <MenuItem value="name">{t('sharedName')}</MenuItem>
-              <MenuItem value="lastUpdate">{t('deviceLastUpdate')}</MenuItem>
-            </Select>
-          </FormControl>
-          <FormGroup>
-            <FormControlLabel
-              control={
-                <Checkbox checked={filterMap} onChange={(e) => setFilterMap(e.target.checked)} />
-              }
-              label={t('sharedFilterMap')}
-            />
-          </FormGroup>
-        </div>
-      </Popover>
-      <IconButton edge="end" onClick={() => navigate('/settings/device')} disabled={deviceReadonly}>
-        <Tooltip
-          open={!deviceReadonly && Object.keys(devices).length === 0}
-          title={t('deviceRegisterFirst')}
-          arrow
+                <Badge
+                  color="success"
+                  variant="dot"
+                  invisible={!filter.statuses.length && !filter.groups.length}
+                >
+                  <TuneIcon sx={{ fontSize: '1.2rem', color: '#000000' }} />
+                </Badge>
+              </IconButton>
+            </InputAdornment>
+          }
+          size="small"
+          fullWidth
+        />
+        <Popover
+          open={!!devicesAnchorEl && !devicesOpen}
+          anchorEl={devicesAnchorEl}
+          onClose={() => setDevicesAnchorEl(null)}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 0,
+          }}
+          marginThreshold={0}
+          slotProps={{
+            paper: {
+              style: { width: toolbarRef.current?.clientWidth },
+            },
+          }}
+          elevation={1}
+          disableAutoFocus
+          disableEnforceFocus
         >
-          <AddIcon />
-        </Tooltip>
-      </IconButton>
-    </Toolbar>
+          {filteredDevices.slice(0, 3).map((_, index) => (
+            <DeviceRow key={filteredDevices[index].id} devices={filteredDevices} index={index} />
+          ))}
+          {filteredDevices.length > 3 && (
+            <ListItemButton alignItems="center" onClick={() => setDevicesOpen(true)}>
+              <ListItemText primary={t('notificationAlways')} style={{ textAlign: 'center' }} />
+            </ListItemButton>
+          )}
+        </Popover>
+        <Popover
+          open={!!filterAnchorEl}
+          anchorEl={filterAnchorEl}
+          onClose={() => setFilterAnchorEl(null)}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'left',
+          }}
+        >
+          <div className={classes.filterPanel}>
+            <FormControl>
+              <InputLabel>{t('deviceStatus')}</InputLabel>
+              <Select
+                label={t('deviceStatus')}
+                value={filter.statuses}
+                onChange={(e) => setFilter({ ...filter, statuses: e.target.value })}
+                multiple
+              >
+                <MenuItem value="online">{`${t('deviceStatusOnline')} (${deviceStatusCount('online')})`}</MenuItem>
+                <MenuItem value="offline">{`${t('deviceStatusOffline')} (${deviceStatusCount('offline')})`}</MenuItem>
+                <MenuItem value="unknown">{`${t('deviceStatusUnknown')} (${deviceStatusCount('unknown')})`}</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl>
+              <InputLabel>{t('settingsGroups')}</InputLabel>
+              <Select
+                label={t('settingsGroups')}
+                value={filter.groups}
+                onChange={(e) => setFilter({ ...filter, groups: e.target.value })}
+                multiple
+              >
+                {Object.values(groups)
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((group) => (
+                    <MenuItem key={group.id} value={group.id}>
+                      {group.name}
+                    </MenuItem>
+                  ))}
+              </Select>
+            </FormControl>
+            <FormControl>
+              <InputLabel>{t('sharedSortBy')}</InputLabel>
+              <Select
+                label={t('sharedSortBy')}
+                value={filterSort}
+                onChange={(e) => setFilterSort(e.target.value)}
+                displayEmpty
+              >
+                <MenuItem value="">{'\u00a0'}</MenuItem>
+                <MenuItem value="name">{t('sharedName')}</MenuItem>
+                <MenuItem value="lastUpdate">{t('deviceLastUpdate')}</MenuItem>
+              </Select>
+            </FormControl>
+            <FormGroup>
+              <FormControlLabel
+                control={
+                  <Checkbox checked={filterMap} onChange={(e) => setFilterMap(e.target.checked)} />
+                }
+                label={t('sharedFilterMap')}
+              />
+            </FormGroup>
+          </div>
+        </Popover>
+      </Toolbar>
+    </Box>
   );
 };
 

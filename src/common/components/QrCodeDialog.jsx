@@ -1,13 +1,6 @@
 import { useState } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Button,
-  Box,
-  useTheme,
-} from '@mui/material';
+import { Dialog, DialogContent, DialogActions, TextField, Button, Box } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import QRCode from 'react-qr-code';
 import { useTranslation } from './LocalizationProvider';
 

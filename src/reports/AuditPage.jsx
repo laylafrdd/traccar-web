@@ -48,35 +48,37 @@ const AuditPage = () => {
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportAudit']}>
-      <div className={classes.header}>
-        <ReportFilter onShow={onShow} deviceType="none" loading={loading}>
-          <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-        </ReportFilter>
+      <div className={classes.containerMain}>
+        <div className={classes.header}>
+          <ReportFilter onShow={onShow} deviceType="none" loading={loading}>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </div>
+        <Table>
+          <TableHead>
+            <TableRow>
+              {columns.map((key) => (
+                <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {!loading ? (
+              items.map((item) => (
+                <TableRow key={item.id}>
+                  {columns.map((key) => (
+                    <TableCell key={key}>
+                      {key === 'actionTime' ? formatTime(item[key], 'minutes') : item[key]}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableShimmer columns={columns.length} />
+            )}
+          </TableBody>
+        </Table>
       </div>
-      <Table>
-        <TableHead>
-          <TableRow>
-            {columns.map((key) => (
-              <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {!loading ? (
-            items.map((item) => (
-              <TableRow key={item.id}>
-                {columns.map((key) => (
-                  <TableCell key={key}>
-                    {key === 'actionTime' ? formatTime(item[key], 'minutes') : item[key]}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableShimmer columns={columns.length} />
-          )}
-        </TableBody>
-      </Table>
     </PageLayout>
   );
 };

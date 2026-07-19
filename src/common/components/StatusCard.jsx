@@ -1,149 +1,321 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Rnd } from 'react-rnd';
 import {
   Card,
   CardContent,
   Typography,
-  CardActions,
   IconButton,
-  Table,
-  TableBody,
-  TableRow,
-  TableCell,
+  Box,
   Menu,
   MenuItem,
-  CardMedia,
-  TableFooter,
-  Link,
-  Tooltip,
+  Button,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import CloseIcon from '@mui/icons-material/Close';
-import RouteIcon from '@mui/icons-material/Route';
-import SendIcon from '@mui/icons-material/Send';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import PendingIcon from '@mui/icons-material/Pending';
+import SpeedIcon from '@mui/icons-material/Speed';
+import KeyIcon from '@mui/icons-material/Key';
+import SignalCellularAltIcon from '@mui/icons-material/SignalCellularAlt';
+import BatteryStdIcon from '@mui/icons-material/BatteryStd';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 
 import { useTranslation } from './LocalizationProvider';
 import RemoveDialog from './RemoveDialog';
-import PositionValue from './PositionValue';
+import AddressValue from './AddressValue';
 import { useDeviceReadonly, useRestriction } from '../util/permissions';
-import usePositionAttributes from '../attributes/usePositionAttributes';
 import { devicesActions } from '../../store';
 import { useCatch, useCatchCallback } from '../../reactHelper';
 import { useAttributePreference } from '../util/preferences';
 import fetchOrThrow from '../util/fetchOrThrow';
+import { formatDistance, formatVoltage } from '../util/formatter';
+import { speedFromKnots, speedUnitString } from '../util/converter';
 
-const useStyles = makeStyles()((theme, { desktopPadding }) => ({
+const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
+  root: {
+    pointerEvents: 'none',
+    position: isPopup ? 'absolute' : 'fixed',
+    zIndex: 1299,
+    ...(!isPopup
+      ? {
+          [theme.breakpoints.up('md')]: {
+            left: `calc(${desktopPadding}px + ${theme.spacing(2)})`,
+            bottom: theme.spacing(3),
+            transform: 'none',
+          },
+          [theme.breakpoints.down('md')]: {
+            left: 0,
+            right: 0,
+            bottom: `calc(${theme.dimensions.bottomBarHeight || 56}px + 10px)`,
+            width: '100%',
+            padding: '0 10px',
+            transform: 'none',
+            boxSizing: 'border-box',
+          },
+        }
+      : {
+          position: 'relative',
+        }),
+  },
   card: {
     pointerEvents: 'auto',
-    width: theme.dimensions.popupMaxWidth,
-  },
-  media: {
-    height: theme.dimensions.popupImageHeight,
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-start',
-  },
-  mediaButton: {
-    color: theme.palette.common.white,
-    mixBlendMode: 'difference',
+    width: 340,
+    maxWidth: '90vw',
+    [theme.breakpoints.down('md')]: {
+      width: '100%',
+      maxWidth: 'none',
+    },
+    borderRadius: '16px',
+    overflow: 'hidden',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+    backgroundColor: '#ffffff',
+    position: 'relative',
   },
   header: {
+    background: 'linear-gradient(135deg, #0F4F48 0%, #1a7d56 100%)',
+    color: '#ffffff',
+    padding: theme.spacing(1.5, 2),
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: theme.spacing(1, 1, 0, 2),
+  },
+  headerInfo: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0px',
+  },
+  deviceName: {
+    fontWeight: 600,
+    fontSize: '0.9rem',
+    letterSpacing: '0.02em',
+  },
+  deviceUniqueId: {
+    fontSize: '0.65rem',
+    opacity: 0.8,
   },
   content: {
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.spacing(1),
-    maxHeight: theme.dimensions.cardContentMaxHeight,
-    overflow: 'auto',
-  },
-  icon: {
-    width: '25px',
-    height: '25px',
-    filter: 'brightness(0) invert(1)',
-  },
-  table: {
-    '& .MuiTableCell-sizeSmall': {
-      paddingLeft: 0,
-      paddingRight: 0,
+    padding: theme.spacing(1.5),
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(1.2),
+    maxHeight: '65vh',
+    overflowY: 'auto',
+    backgroundColor: '#ffffff',
+    '&::-webkit-scrollbar': {
+      width: '4px',
     },
-    '& .MuiTableCell-sizeSmall:first-of-type': {
-      paddingRight: theme.spacing(1),
+    '&::-webkit-scrollbar-track': {
+      background: '#f1f1f1',
+    },
+    '&::-webkit-scrollbar-thumb': {
+      background: '#bbb',
+      borderRadius: '10px',
+    },
+    '&::-webkit-scrollbar-thumb:hover': {
+      background: '#999',
     },
   },
-  cell: {
-    borderBottom: 'none',
+  statusBlock: {
+    border: '1px solid #e8ecea',
+    borderRadius: '12px',
+    padding: theme.spacing(1.5, 2),
+    backgroundColor: '#ffffff',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(0.8),
   },
-  actions: {
+  statusHeader: {
+    display: 'flex',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  root: {
-    pointerEvents: 'none',
-    position: 'fixed',
-    zIndex: 5,
+  statusText: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontWeight: 700,
+    color: '#1a2b23',
+    fontSize: '0.85rem',
+  },
+  statusValue: {
+    color: '#129661',
+    fontWeight: 700,
+  },
+  timestamp: {
+    fontSize: '0.7rem',
+    color: '#999',
+  },
+  miniAddress: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    fontSize: '0.7rem',
+    color: '#666',
+  },
+  gridContainer: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, 1fr)',
+    gap: theme.spacing(1.2),
+  },
+  gridCard: {
+    padding: theme.spacing(1.5),
+    border: '1px solid #e8ecea',
+    borderRadius: '12px',
+    backgroundColor: '#fafcfb',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+  },
+  gridLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '0.65rem',
+    fontWeight: 600,
+    color: '#889a92',
+    textTransform: 'uppercase',
+    letterSpacing: '0.06em',
+  },
+  gridValue: {
+    fontSize: '1.1rem',
+    fontWeight: 700,
+    color: '#1a2b23',
+  },
+  gridUnit: {
+    fontSize: '0.7rem',
+    fontWeight: 500,
+    color: '#666',
+    marginLeft: '2px',
+  },
+  infoBlock: {
+    border: '1px solid #e8ecea',
+    borderRadius: '12px',
+    padding: theme.spacing(1.5, 2),
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(0.5),
+    backgroundColor: '#ffffff',
+  },
+  infoTitle: {
+    fontSize: '0.7rem',
+    fontWeight: 700,
+    color: '#0F4F48',
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em',
+    marginBottom: '4px',
+  },
+  infoRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    padding: '2px 0',
+  },
+  infoLabel: {
+    fontSize: '0.8rem',
+    color: '#6b7c74',
+  },
+  infoValue: {
+    fontSize: '0.8rem',
+    fontWeight: 600,
+    color: '#1a2b23',
+    textAlign: 'right',
+  },
+  footer: {
+    background: 'linear-gradient(135deg, #0F4F48 0%, #1a7d56 100%)',
+    display: 'flex',
+    justifyContent: 'space-around',
+    padding: theme.spacing(1.2, 0),
+    borderTop: 'none',
+    gap: '4px',
+  },
+  footerButton: {
+    color: '#ffffff',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '3px',
+    minWidth: 'auto',
+    padding: theme.spacing(0.8, 1),
+    borderRadius: '8px',
+    '& .MuiButton-startIcon': {
+      margin: 0,
+    },
+    '&:hover': {
+      backgroundColor: 'rgba(255,255,255,0.15)',
+    },
+  },
+  footerText: {
+    fontSize: '0.6rem',
+    fontWeight: 600,
+    textTransform: 'uppercase',
+    letterSpacing: '0.04em',
+  },
+  moreDetailsBtn: {
+    position: 'absolute',
+    bottom: '70px',
     left: '50%',
-    [theme.breakpoints.up('md')]: {
-      left: `calc(50% + ${desktopPadding} / 2)`,
-      bottom: theme.spacing(3),
-    },
-    [theme.breakpoints.down('md')]: {
-      left: '50%',
-      bottom: `calc(${theme.spacing(3)} + ${theme.dimensions.bottomBarHeight}px)`,
-    },
     transform: 'translateX(-50%)',
+    zIndex: 10,
+    background: 'linear-gradient(135deg, #0F4F48 0%, #129661 100%)',
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: '20px',
+    padding: '8px 24px',
+    fontSize: '0.75rem',
+    fontWeight: 600,
+    textTransform: 'uppercase',
+    letterSpacing: '0.08em',
+    boxShadow: '0 4px 15px rgba(15,79,72,0.3)',
+    whiteSpace: 'nowrap',
+    [theme.breakpoints.down('md')]: {
+      bottom: '62px',
+      fontSize: '0.7rem',
+    },
+    '&:hover': {
+      background: 'linear-gradient(135deg, #0d4039 0%, #0F4F48 100%)',
+      boxShadow: '0 6px 20px rgba(15,79,72,0.4)',
+      transform: 'translateX(-50%) translateY(-2px)',
+    },
+    transition: 'all 0.25s ease',
+  },
+  mobileHandle: {
+    width: '40px',
+    height: '4px',
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: '2px',
+    margin: '0 auto 8px auto',
+    display: 'none',
+    [theme.breakpoints.down('md')]: {
+      display: 'block',
+    },
   },
 }));
 
-const StatusRow = ({ name, content }) => {
-  const { classes } = useStyles({ desktopPadding: 0 });
-
-  return (
-    <TableRow>
-      <TableCell className={classes.cell}>
-        <Typography variant="body2">{name}</Typography>
-      </TableCell>
-      <TableCell className={classes.cell}>
-        <Typography variant="body2" color="textSecondary">
-          {content}
-        </Typography>
-      </TableCell>
-    </TableRow>
-  );
-};
-
-const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPadding = 0 }) => {
-  const { classes } = useStyles({ desktopPadding });
+const StatusCard = ({
+  deviceId,
+  position,
+  onClose,
+  disableActions,
+  desktopPadding = 0,
+  isPopup = false,
+}) => {
+  const { classes } = useStyles({ desktopPadding, isPopup });
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const t = useTranslation();
+  const theme = useTheme();
 
   const readonly = useRestriction('readonly');
   const deviceReadonly = useDeviceReadonly();
+  const speedUnit = useAttributePreference('speedUnit');
+  const distanceUnit = useAttributePreference('distanceUnit');
 
-  const shareDisabled = useSelector((state) => state.session.server.attributes.disableShare);
-  const user = useSelector((state) => state.session.user);
   const device = useSelector((state) => state.devices.items[deviceId]);
 
-  const deviceImage = device?.attributes?.deviceImage;
-
-  const positionAttributes = usePositionAttributes(t);
-  const positionItems = useAttributePreference(
-    'positionItems',
-    'fixTime,address,speed,totalDistance',
-  );
-
-  const navigationAppLink = useAttributePreference('navigationAppLink');
-  const navigationAppTitle = useAttributePreference('navigationAppTitle');
-
   const [anchorEl, setAnchorEl] = useState(null);
-
   const [removing, setRemoving] = useState(false);
 
   const handleRemove = useCatch(async (removed) => {
@@ -155,6 +327,7 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
   });
 
   const handleGeofence = useCatchCallback(async () => {
+    if (!position) return;
     const newItem = {
       name: t('sharedGeofence'),
       area: `CIRCLE (${position.latitude} ${position.longitude}, 50)`,
@@ -173,164 +346,361 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
     navigate(`/settings/geofence/${item.id}`);
   }, [navigate, position]);
 
+  if (!device) return null;
+
+  const isMoving = position?.speed > 0.1;
+
+  const cardContent = (
+    <Card elevation={0} className={classes.card}>
+      {/* Header */}
+      <div className={`${classes.header} draggable-header`}>
+        <Box sx={{ width: '100%' }}>
+          <div className={classes.mobileHandle} />
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Box className={classes.headerInfo}>
+              <Typography className={classes.deviceName}>{device.name}</Typography>
+              <Typography className={classes.deviceUniqueId}>{device.uniqueId}</Typography>
+            </Box>
+            <IconButton
+              size="medium"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              sx={{
+                color: 'white',
+                padding: '8px',
+                '&:hover': { backgroundColor: 'rgba(255,255,255,0.1)' },
+              }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        </Box>
+      </div>
+
+      {/* Scrollable Content */}
+      <CardContent className={classes.content}>
+        {position && (
+          <>
+            {/* Vehicle Status Block */}
+            <Box className={classes.statusBlock}>
+              <Box className={classes.statusHeader}>
+                <Box className={classes.statusText}>
+                  <DirectionsCarIcon sx={{ color: '#104437' }} />
+                  Vehicle Status:
+                  <span style={{ color: isMoving ? '#5FC63F' : '#DF0000' }}>
+                    {isMoving ? 'Moving' : 'Stopped'}
+                  </span>
+                </Box>
+                <Typography className={classes.timestamp}>
+                  {new Date(position.fixTime).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </Typography>
+              </Box>
+              <Box className={classes.miniAddress}>
+                <LocationOnIcon sx={{ fontSize: '1rem', color: '#999' }} />
+                <Typography variant="caption" noWrap sx={{ maxWidth: '280px' }}>
+                  <AddressValue
+                    latitude={position.latitude}
+                    longitude={position.longitude}
+                    originalAddress={position.address}
+                    updateWhenEmpty
+                  />
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Attribute Grid */}
+            <Box className={classes.gridContainer}>
+              <Box className={classes.gridCard}>
+                <Box className={classes.gridLabel}>
+                  <SpeedIcon sx={{ fontSize: '1rem' }} /> SPEED
+                </Box>
+                <Box className={classes.gridValue}>
+                  {Math.floor(speedFromKnots(position.speed, speedUnit))}
+                  <span className={classes.gridUnit}>{speedUnitString(speedUnit, t)}</span>
+                </Box>
+              </Box>
+              <Box className={classes.gridCard}>
+                <Box className={classes.gridLabel}>
+                  <KeyIcon sx={{ fontSize: '1rem' }} /> IGNITION
+                </Box>
+                <Box
+                  className={classes.gridValue}
+                  sx={{ color: position.attributes.ignition ? '#129661' : '#d32f2f' }}
+                >
+                  {position.attributes.ignition ? 'ON' : 'OFF'}
+                </Box>
+              </Box>
+              <Box className={classes.gridCard}>
+                <Box className={classes.gridLabel}>
+                  <SignalCellularAltIcon sx={{ fontSize: '1rem' }} /> GPS SIGNAL
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'flex-end', height: '24px', gap: '2px' }}>
+                  {[...Array(4)].map((_, i) => (
+                    <Box
+                      key={i}
+                      sx={{
+                        width: '4px',
+                        height: `${(i + 1) * 25}%`,
+                        backgroundColor:
+                          i < (position.attributes.rssi > 15 ? 4 : 2) ? '#5FC63F' : '#e0e0e0',
+                        borderRadius: '2px',
+                      }}
+                    />
+                  ))}
+                </Box>
+              </Box>
+              <Box className={classes.gridCard}>
+                <Box className={classes.gridLabel}>
+                  <BatteryStdIcon sx={{ fontSize: '1rem' }} /> BATTERY
+                </Box>
+                <Box className={classes.gridValue}>
+                  {position.attributes.batteryLevel || 3.7}
+                  <span className={classes.gridUnit}>V</span>
+                </Box>
+              </Box>
+            </Box>
+
+            {/* Address & Coordinates Block */}
+            <Box className={classes.infoBlock}>
+              <Typography className={classes.infoTitle}>Address</Typography>
+              <Typography variant="body2" sx={{ color: '#1a2b23', fontWeight: 600, mb: 1 }}>
+                <AddressValue
+                  latitude={position.latitude}
+                  longitude={position.longitude}
+                  originalAddress={position.address}
+                  updateWhenEmpty
+                />
+              </Typography>
+              <Typography className={classes.infoTitle} sx={{ mt: 1 }}>
+                Coordinates
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#129661', fontWeight: 700 }}>
+                {position.latitude.toFixed(5)}, {position.longitude.toFixed(5)}
+              </Typography>
+            </Box>
+
+            {/* Today's Activity Block */}
+            <Box className={classes.infoBlock}>
+              <Typography className={classes.infoTitle}>Today's Activity</Typography>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Today's Mileage</Typography>
+                <Typography className={classes.infoValue}>
+                  {formatDistance(position.attributes.totalDistance || 0, distanceUnit, t)}
+                </Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Vehicle Battery Voltage</Typography>
+                <Typography className={classes.infoValue}>
+                  {position.attributes.power ? formatVoltage(position.attributes.power, t) : 'N/A'}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Vehicle Block */}
+            <Box className={classes.infoBlock}>
+              <Typography className={classes.infoTitle}>Vehicle</Typography>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Name</Typography>
+                <Typography className={classes.infoValue}>{device.name || '-'}</Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Phone</Typography>
+                <Typography className={classes.infoValue}>{device.phone || '-'}</Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>ID</Typography>
+                <Typography className={classes.infoValue}>{device.uniqueId || '-'}</Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Make</Typography>
+                <Typography className={classes.infoValue}>
+                  {device.attributes.make || '-'}
+                </Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Model</Typography>
+                <Typography className={classes.infoValue}>{device.model || '-'}</Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>License Plate</Typography>
+                <Typography className={classes.infoValue}>
+                  {device.attributes.licensePlate || '-'}
+                </Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>VIN</Typography>
+                <Typography className={classes.infoValue}>
+                  {device.attributes.vin || '-'}
+                </Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>SN</Typography>
+                <Typography className={classes.infoValue}>{device.attributes.sn || '-'}</Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Device Accumulated Mileage</Typography>
+                <Typography className={classes.infoValue}>
+                  {formatDistance(position.attributes.totalDistance || 0, distanceUnit, t)}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Vehicle Status Data Block */}
+            <Box className={classes.infoBlock}>
+              <Typography className={classes.infoTitle}>Vehicle Status Data</Typography>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Last Update</Typography>
+                <Typography className={classes.infoValue}>
+                  {new Date(position.fixTime).toLocaleString()}
+                </Typography>
+              </Box>
+              <Box className={classes.infoRow}>
+                <Typography className={classes.infoLabel}>Vehicle Battery Voltage</Typography>
+                <Typography className={classes.infoValue}>
+                  {position.attributes.power
+                    ? formatVoltage(position.attributes.power, t)
+                    : position.attributes.batteryLevel
+                      ? `${position.attributes.batteryLevel}V`
+                      : 'N/A'}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Spacer for Floating Button */}
+            <Box sx={{ height: '40px' }} />
+          </>
+        )}
+      </CardContent>
+
+      {/* Sticky Footer Actions */}
+      <Box className={classes.footer}>
+        <Button
+          className={classes.footerButton}
+          onClick={(e) => setAnchorEl(e.currentTarget)}
+          disabled={!position}
+        >
+          <img
+            src="/icon/extra.png"
+            alt="Extra"
+            style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }}
+          />
+          <Typography className={classes.footerText}>Extra</Typography>
+        </Button>
+        {!readonly && (
+          <Button
+            className={classes.footerButton}
+            onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
+            disabled={disableActions || !position}
+          >
+            <img
+              src="/icon/playback.png"
+              alt="Playback"
+              style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }}
+            />
+            <Typography className={classes.footerText}>Playback</Typography>
+          </Button>
+        )}
+        {!readonly && (
+          <Button
+            className={classes.footerButton}
+            onClick={() => navigate(`/settings/device/${deviceId}/command`)}
+            disabled={disableActions}
+          >
+            <img
+              src="/icon/command.png"
+              alt="Command"
+              style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }}
+            />
+            <Typography className={classes.footerText}>Command</Typography>
+          </Button>
+        )}
+        {!readonly && (
+          <Button
+            className={classes.footerButton}
+            onClick={() => navigate(`/settings/device/${deviceId}`)}
+            disabled={disableActions || deviceReadonly}
+          >
+            <img
+              src="/icon/edit.png"
+              alt="Edit"
+              style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }}
+            />
+            <Typography className={classes.footerText}>Edit</Typography>
+          </Button>
+        )}
+        {!readonly && (
+          <Button
+            className={classes.footerButton}
+            onClick={() => setRemoving(true)}
+            disabled={disableActions || deviceReadonly}
+            sx={{ '&:hover': { backgroundColor: 'rgba(211,47,47,0.2)' } }}
+          >
+            <img
+              src="/icon/remove.png"
+              alt="Remove"
+              style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }}
+            />
+            <Typography className={classes.footerText}>Remove</Typography>
+          </Button>
+        )}
+      </Box>
+
+      {/* Floating More Details Button */}
+      {position && !readonly && (
+        <Button
+          className={classes.moreDetailsBtn}
+          onClick={() => navigate(`/position/${position.id}`)}
+        >
+          More Details
+        </Button>
+      )}
+    </Card>
+  );
+
   return (
     <>
-      <div className={classes.root}>
-        {device && (
+      {isPopup ? (
+        cardContent
+      ) : (
+        <div className={classes.root}>
           <Rnd
-            default={{ x: 0, y: 0, width: 'auto', height: 'auto' }}
+            default={{ x: 0, y: 0, width: '100%', height: 'auto' }}
+            disableDragging={!useMediaQuery(theme.breakpoints.up('md'))}
             enableResizing={false}
             dragHandleClassName="draggable-header"
-            style={{ position: 'relative' }}
+            cancel=".MuiIconButton-root"
+            style={{ position: 'relative', width: '100%' }}
           >
-            <Card elevation={3} className={classes.card}>
-              {deviceImage ? (
-                <CardMedia
-                  className={`${classes.media} draggable-header`}
-                  image={`/api/media/${device.uniqueId}/${deviceImage}`}
-                >
-                  <IconButton size="small" onClick={onClose} onTouchStart={onClose}>
-                    <CloseIcon fontSize="small" className={classes.mediaButton} />
-                  </IconButton>
-                </CardMedia>
-              ) : (
-                <div className={`${classes.header} draggable-header`}>
-                  <Typography variant="body2" color="textSecondary">
-                    {device.name}
-                  </Typography>
-                  <IconButton size="small" onClick={onClose} onTouchStart={onClose}>
-                    <CloseIcon fontSize="small" />
-                  </IconButton>
-                </div>
-              )}
-              {position && (
-                <CardContent className={classes.content}>
-                  <Table size="small" classes={{ root: classes.table }}>
-                    <TableBody>
-                      {positionItems
-                        .split(',')
-                        .filter(
-                          (key) =>
-                            position.hasOwnProperty(key) || position.attributes.hasOwnProperty(key),
-                        )
-                        .map((key) => (
-                          <StatusRow
-                            key={key}
-                            name={positionAttributes[key]?.name || key}
-                            content={
-                              <PositionValue
-                                position={position}
-                                property={position.hasOwnProperty(key) ? key : null}
-                                attribute={position.hasOwnProperty(key) ? null : key}
-                              />
-                            }
-                          />
-                        ))}
-                    </TableBody>
-                    <TableFooter>
-                      <TableRow>
-                        <TableCell colSpan={2} className={classes.cell}>
-                          <Typography variant="body2">
-                            <Link component={RouterLink} to={`/position/${position.id}`}>
-                              {t('sharedShowDetails')}
-                            </Link>
-                          </Typography>
-                        </TableCell>
-                      </TableRow>
-                    </TableFooter>
-                  </Table>
-                </CardContent>
-              )}
-              <CardActions classes={{ root: classes.actions }} disableSpacing>
-                <Tooltip title={t('sharedExtra')}>
-                  <IconButton
-                    color="secondary"
-                    onClick={(e) => setAnchorEl(e.currentTarget)}
-                    disabled={!position}
-                  >
-                    <PendingIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('reportReplay')}>
-                  <IconButton
-                    onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
-                    disabled={disableActions || !position}
-                  >
-                    <RouteIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('commandTitle')}>
-                  <IconButton
-                    onClick={() => navigate(`/settings/device/${deviceId}/command`)}
-                    disabled={disableActions}
-                  >
-                    <SendIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('sharedEdit')}>
-                  <IconButton
-                    onClick={() => navigate(`/settings/device/${deviceId}`)}
-                    disabled={disableActions || deviceReadonly}
-                  >
-                    <EditIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('sharedRemove')}>
-                  <IconButton
-                    color="error"
-                    onClick={() => setRemoving(true)}
-                    disabled={disableActions || deviceReadonly}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                </Tooltip>
-              </CardActions>
-            </Card>
+            {cardContent}
           </Rnd>
-        )}
-      </div>
+        </div>
+      )}
+
       {position && (
         <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-          {!readonly && <MenuItem onClick={handleGeofence}>{t('sharedCreateGeofence')}</MenuItem>}
+          {!readonly && <MenuItem onClick={handleGeofence}>{t('sharedGeofence')}</MenuItem>}
           <MenuItem
             component="a"
             target="_blank"
             href={`https://www.google.com/maps/search/?api=1&query=${position.latitude}%2C${position.longitude}`}
           >
-            {t('linkGoogleMaps')}
+            Google Maps
           </MenuItem>
           <MenuItem
             component="a"
             target="_blank"
             href={`http://maps.apple.com/?ll=${position.latitude},${position.longitude}`}
           >
-            {t('linkAppleMaps')}
+            Apple Maps
           </MenuItem>
-          <MenuItem
-            component="a"
-            target="_blank"
-            href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${position.latitude}%2C${position.longitude}&heading=${position.course}`}
-          >
-            {t('linkStreetView')}
-          </MenuItem>
-          {navigationAppTitle && (
-            <MenuItem
-              component="a"
-              target="_blank"
-              href={navigationAppLink
-                .replace('{latitude}', position.latitude)
-                .replace('{longitude}', position.longitude)}
-            >
-              {navigationAppTitle}
-            </MenuItem>
-          )}
-          {!shareDisabled && !user.temporary && (
-            <MenuItem onClick={() => navigate(`/settings/device/${deviceId}/share`)}>
-              <Typography color="secondary">{t('deviceShare')}</Typography>
-            </MenuItem>
-          )}
         </Menu>
       )}
+
       <RemoveDialog
         open={removing}
         endpoint="devices"

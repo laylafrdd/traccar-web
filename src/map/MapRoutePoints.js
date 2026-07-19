@@ -1,5 +1,5 @@
 import { useId, useCallback, useEffect } from 'react';
-import { useTheme } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { map } from './core/MapView';
 import getSpeedColor from '../common/util/colors';
 import { findFonts } from './core/mapUtil';
@@ -80,19 +80,21 @@ const MapRoutePoints = ({ positions, onClick, showSpeedControl }) => {
 
     map.getSource(id)?.setData({
       type: 'FeatureCollection',
-      features: positions.map((position, index) => ({
-        type: 'Feature',
-        geometry: {
-          type: 'Point',
-          coordinates: [position.longitude, position.latitude],
-        },
-        properties: {
-          index,
-          id: position.id,
-          rotation: position.course,
-          color: getSpeedColor(position.speed, minSpeed, maxSpeed),
-        },
-      })),
+      features: positions
+        .filter((p) => p.latitude != null && p.longitude != null)
+        .map((position, index) => ({
+          type: 'Feature',
+          geometry: {
+            type: 'Point',
+            coordinates: [position.longitude, position.latitude],
+          },
+          properties: {
+            index,
+            id: position.id,
+            rotation: position.course || 0,
+            color: getSpeedColor(position.speed, minSpeed, maxSpeed),
+          },
+        })),
     });
     return () => map.removeControl(control);
   }, [onMarkerClick, positions, showSpeedControl]);

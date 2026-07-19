@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  useMediaQuery,
   Select,
   MenuItem,
   FormControl,
@@ -12,6 +11,7 @@ import {
   Tooltip,
   Box,
   InputAdornment,
+  Typography,
 } from '@mui/material';
 import ReactCountryFlag from 'react-country-flag';
 import { makeStyles } from 'tss-react/mui';
@@ -20,7 +20,7 @@ import VpnLockIcon from '@mui/icons-material/VpnLock';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import { useTheme } from '@mui/material/styles';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { sessionActions } from '../store';
@@ -33,7 +33,6 @@ import {
   nativeEnvironment,
   nativePostMessage,
 } from '../common/components/NativeInterface';
-import LogoImage from './LogoImage';
 import { useCatch } from '../reactHelper';
 import QrCodeDialog from '../common/components/QrCodeDialog';
 import fetchOrThrow from '../common/util/fetchOrThrow';
@@ -46,24 +45,172 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     flexDirection: 'row',
     gap: theme.spacing(1),
+    zIndex: 10,
+    [theme.breakpoints.down('sm')]: {
+      top: theme.spacing(1),
+      right: theme.spacing(1),
+    },
   },
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(2),
+  card: {
+    backgroundColor: theme.palette.background.paper,
+    padding: theme.spacing(5),
+    borderRadius: '16px',
+    border: `1px solid ${theme.palette.divider}`,
+    width: '100%',
+    maxWidth: '750px',
+    marginBottom: theme.spacing(3),
+    boxSizing: 'border-box',
+    [theme.breakpoints.down('sm')]: {
+      padding: theme.spacing(3),
+      borderRadius: '12px',
+      marginBottom: theme.spacing(2),
+    },
+  },
+  logo: {
+    height: '45px',
+    width: 'auto',
+    display: 'block',
+    marginRight: 'auto',
+    marginLeft: 'auto',
+    marginTop: '0px',
+    marginBottom: '50px',
+    filter: theme.palette.mode === 'dark' ? 'brightness(0) invert(1)' : 'none',
+    [theme.breakpoints.down('sm')]: {
+      height: '35px',
+      marginBottom: '30px',
+    },
+  },
+  header: {
+    fontFamily: "'Poppins', sans-serif",
+    fontSize: '1.5rem',
+    fontWeight: 600,
+    backgroundImage: `linear-gradient(to right, ${theme.palette.mode === 'dark' ? '#5eb44b' : '#104437'}, ${theme.palette.mode === 'dark' ? '#129661' : '#63C042'})`,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+    color: 'transparent',
+    marginBottom: theme.spacing(1),
+    letterSpacing: '0.06em',
+    textAlign: 'left',
+    [theme.breakpoints.down('sm')]: {
+      fontSize: '1.25rem',
+      textAlign: 'center',
+    },
+  },
+  subHeader: {
+    fontFamily: "'Poppins', sans-serif",
+    fontSize: '1.0rem',
+    color: theme.palette.text.secondary,
+    marginBottom: theme.spacing(4),
+    lineHeight: 1.5,
+    textAlign: 'left',
+    letterSpacing: '0.06em',
+    [theme.breakpoints.down('sm')]: {
+      fontSize: '0.875rem',
+      marginBottom: theme.spacing(3),
+      textAlign: 'center',
+    },
+  },
+  inputGroup: {
+    marginBottom: theme.spacing(3),
+  },
+  label: {
+    fontFamily: "'Poppins', sans-serif",
+    fontSize: '1.1rem',
+    fontWeight: 600,
+    color: theme.palette.text.primary,
+    marginBottom: theme.spacing(1.5),
+    display: 'block',
+    [theme.breakpoints.down('sm')]: {
+      fontSize: '0.95rem',
+      marginBottom: theme.spacing(1),
+    },
+  },
+  input: {
+    backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#F8F8F8',
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '12px',
+      color: theme.palette.text.primary,
+      '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+        borderColor: theme.palette.primary.main,
+        borderWidth: '2px',
+      },
+      '&:hover .MuiOutlinedInput-notchedOutline': {
+        borderColor: theme.palette.primary.main,
+      },
+    },
+    '& .MuiOutlinedInput-notchedOutline': {
+      borderColor: theme.palette.divider,
+      transition: 'all 0.2s ease',
+    },
+    '& input': {
+      padding: '16px 20px',
+      fontSize: '1rem',
+      fontFamily: "'Poppins', sans-serif",
+      '&::selection': {
+        backgroundColor: 'rgba(16, 138, 93, 0.2)',
+        color: '#104437',
+      },
+      [theme.breakpoints.down('sm')]: {
+        padding: '12px 16px',
+        fontSize: '0.95rem',
+      },
+    },
+  },
+  loginButton: {
+    marginTop: '16px',
+    background: `linear-gradient(to right, ${theme.palette.mode === 'dark' ? '#129661' : '#0F4F48'}, ${theme.palette.mode === 'dark' ? '#5eb44b' : '#129661'})`,
+    color: '#ffffff',
+    padding: '25px',
+    borderRadius: '10px',
+    fontSize: '1.0rem',
+    fontWeight: 500,
+    letterSpacing: '0.06em',
+    textTransform: 'none',
+    fontFamily: "'Poppins', sans-serif",
+    width: '100%',
+    maxWidth: '750px',
+    boxSizing: 'border-box',
+    boxShadow: '0 10px 25px rgba(15, 79, 72, 0.25)',
+    transition: 'all 0.3s ease',
+    '&:hover': {
+      background: `linear-gradient(to right, ${theme.palette.mode === 'dark' ? '#108556' : '#0d463f'}, ${theme.palette.mode === 'dark' ? '#4ea33d' : '#108556'})`,
+      transform: 'translateY(-2px)',
+    },
+    '&:disabled': {
+      background: '#e0e0e0',
+      color: '#9e9e9e',
+      boxShadow: 'none',
+    },
+    [theme.breakpoints.down('sm')]: {
+      padding: '18px',
+      fontSize: '0.9rem',
+      maxWidth: '100%',
+    },
   },
   extraContainer: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
     gap: theme.spacing(4),
-    marginTop: theme.spacing(2),
-  },
-  registerButton: {
-    minWidth: 'unset',
+    marginTop: theme.spacing(3),
+    [theme.breakpoints.down('sm')]: {
+      gap: theme.spacing(2),
+      flexWrap: 'wrap',
+    },
   },
   link: {
     cursor: 'pointer',
+    color: theme.palette.primary.main,
+    fontFamily: "'Poppins', sans-serif",
+    fontWeight: 500,
+  },
+  '@keyframes fadeIn': {
+    '0%': { opacity: 0, transform: 'translateY(10px)' },
+    '100%': { opacity: 1, transform: 'translateY(0)' },
+  },
+  animated: {
+    animation: 'fadeIn 0.6s ease-out forwards',
   },
 }));
 
@@ -71,7 +218,6 @@ const LoginPage = () => {
   const { classes } = useStyles();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const theme = useTheme();
   const t = useTranslation();
 
   const { languages, language, setLocalLanguage } = useLocalization();
@@ -90,21 +236,21 @@ const LoginPage = () => {
   const [showServerTooltip, setShowServerTooltip] = useState(false);
   const [showQr, setShowQr] = useState(false);
 
-  const registrationEnabled = useSelector((state) => state.session.server.registration);
+  const server = useSelector((state) => state.session.server);
+  const registrationEnabled = server?.registration;
   const languageEnabled = useSelector((state) => {
-    const attributes = state.session.server.attributes;
+    const server = state.session.server;
+    const attributes = server?.attributes || {};
     return !attributes.language && !attributes['ui.disableLoginLanguage'];
   });
-  const changeEnabled = useSelector((state) => !state.session.server.attributes.disableChange);
-  const emailEnabled = useSelector((state) => state.session.server.emailEnabled);
-  const openIdEnabled = useSelector((state) => state.session.server.openIdEnabled);
-  const openIdForced = useSelector(
-    (state) => state.session.server.openIdEnabled && state.session.server.openIdForce,
-  );
+  const changeEnabled = server?.attributes?.disableChange !== true;
+  const emailEnabled = server?.emailEnabled;
+  const openIdEnabled = server?.openIdEnabled;
+  const openIdForced = server?.openIdEnabled && server?.openIdForce;
   const [codeEnabled, setCodeEnabled] = useState(false);
 
   const [announcementShown, setAnnouncementShown] = useState(false);
-  const announcement = useSelector((state) => state.session.server.announcement);
+  const announcement = server?.announcement;
 
   const handlePasswordLogin = async (event) => {
     event.preventDefault();
@@ -127,7 +273,8 @@ const LoginPage = () => {
       } else {
         throw Error(await response.text());
       }
-    } catch {
+    } catch (error) {
+      console.error('Login failed:', error);
       setFailed(true);
       setPassword('');
     }
@@ -180,7 +327,11 @@ const LoginPage = () => {
         )}
         {languageEnabled && (
           <FormControl>
-            <Select value={language} onChange={(e) => setLocalLanguage(e.target.value)}>
+            <Select
+              value={language}
+              onChange={(e) => setLocalLanguage(e.target.value)}
+              size="small"
+            >
               {languageList.map((it) => (
                 <MenuItem key={it.code} value={it.code}>
                   <Box component="span" sx={{ mr: 1 }}>
@@ -193,101 +344,139 @@ const LoginPage = () => {
           </FormControl>
         )}
       </div>
-      <div className={classes.container}>
-        {useMediaQuery(theme.breakpoints.down('lg')) && (
-          <LogoImage color={theme.palette.primary.main} />
-        )}
-        {!openIdForced && (
-          <>
-            <TextField
-              required
-              error={failed}
-              label={t('userEmail')}
-              name="email"
-              value={email}
-              autoComplete="email"
-              autoFocus={!email}
-              onChange={(e) => setEmail(e.target.value)}
-              helperText={failed && 'Invalid username or password'}
-            />
-            <TextField
-              required
-              error={failed}
-              label={t('userPassword')}
-              name="password"
-              value={password}
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              autoFocus={!!email}
-              onChange={(e) => setPassword(e.target.value)}
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                        size="small"
-                      >
-                        {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            {codeEnabled && (
-              <TextField
-                required
-                error={failed}
-                label={t('loginTotpCode')}
-                name="code"
-                value={code}
-                type="number"
-                onChange={(e) => setCode(e.target.value)}
-              />
+
+      <img src="/logo.png" alt="AUTOTRACK" className={classes.logo} />
+
+      <Box sx={{ width: '100%', maxWidth: '650px', display: 'flex', flexDirection: 'column' }}>
+        <form onSubmit={handlePasswordLogin}>
+          <Box className={classes.card}>
+            <Typography className={classes.header}>{t('loginWelcome')}</Typography>
+            <Typography className={classes.subHeader}>{t('loginSubHeader')}</Typography>
+
+            {!openIdForced && (
+              <>
+                <Box className={classes.inputGroup}>
+                  <Typography className={classes.label}>{t('userEmail')}</Typography>
+                  <TextField
+                    variant="outlined"
+                    fullWidth
+                    required
+                    error={failed}
+                    name="email"
+                    value={email}
+                    autoComplete="email"
+                    autoFocus={!email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t('loginEmailPlaceholder')}
+                    className={classes.input}
+                    helperText={failed && t('loginFailed')}
+                  />
+                </Box>
+
+                <Box className={classes.inputGroup}>
+                  <Typography className={classes.label}>{t('userPassword')}</Typography>
+                  <TextField
+                    variant="outlined"
+                    fullWidth
+                    required
+                    error={failed}
+                    name="password"
+                    value={password}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    autoFocus={!!email}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('loginPasswordPlaceholder')}
+                    className={classes.input}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              onClick={() => setShowPassword(!showPassword)}
+                              edge="end"
+                              size="small"
+                            >
+                              {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                </Box>
+
+                {codeEnabled && (
+                  <Box className={classes.inputGroup}>
+                    <Typography className={classes.label}>{t('loginTotpCode')}</Typography>
+                    <TextField
+                      variant="outlined"
+                      fullWidth
+                      required
+                      error={failed}
+                      name="code"
+                      value={code}
+                      type="number"
+                      onChange={(e) => setCode(e.target.value)}
+                      className={classes.input}
+                    />
+                  </Box>
+                )}
+              </>
             )}
+          </Box>
+
+          {!openIdForced && (
             <Button
               onClick={handlePasswordLogin}
               type="submit"
               variant="contained"
-              color="secondary"
+              className={classes.loginButton}
               disabled={!email || !password || (codeEnabled && !code)}
+              endIcon={<ArrowForwardIcon />}
             >
-              {t('loginLogin')}
+              {t('loginGetStarted')}
             </Button>
-          </>
-        )}
-        {openIdEnabled && (
-          <Button onClick={() => handleOpenIdLogin()} variant="contained" color="secondary">
-            {t('loginOpenId')}
-          </Button>
-        )}
-        {!openIdForced && (
-          <div className={classes.extraContainer}>
-            {registrationEnabled && (
-              <Link
-                onClick={() => navigate('/register')}
-                className={classes.link}
-                underline="none"
-                variant="caption"
-              >
-                {t('loginRegister')}
-              </Link>
-            )}
-            {emailEnabled && (
-              <Link
-                onClick={() => navigate('/reset-password')}
-                className={classes.link}
-                underline="none"
-                variant="caption"
-              >
-                {t('loginReset')}
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+
+          {openIdEnabled && (
+            <Button
+              onClick={() => handleOpenIdLogin()}
+              variant="contained"
+              className={classes.loginButton}
+              sx={{ mt: 2 }}
+            >
+              {t('loginOpenId')}
+            </Button>
+          )}
+
+          {!openIdForced && (
+            <div className={classes.extraContainer}>
+              {registrationEnabled && (
+                <Link
+                  onClick={() => navigate('/register')}
+                  className={classes.link}
+                  underline="none"
+                  variant="caption"
+                >
+                  {t('loginRegister')}
+                </Link>
+              )}
+              {emailEnabled && (
+                <Link
+                  onClick={() => navigate('/reset-password')}
+                  className={classes.link}
+                  underline="none"
+                  variant="caption"
+                >
+                  {t('loginReset')}
+                </Link>
+              )}
+            </div>
+          )}
+        </form>
+      </Box>
+
       <QrCodeDialog open={showQr} onClose={() => setShowQr(false)} />
       <Snackbar
         open={!!announcement && !announcementShown}

@@ -5,12 +5,14 @@ import { map } from './core/MapView';
 import { useAttributePreference } from '../common/util/preferences';
 import { findFonts } from './core/mapUtil';
 
-const MapMarkers = ({ markers, showTitles }) => {
+const MapMarkers = ({ markers, showTitles, iconSize }) => {
   const id = useId();
 
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
   const iconScale = useAttributePreference('iconScale', desktop ? 0.75 : 1);
+
+  const effectiveScale = iconSize || iconScale;
 
   useEffect(() => {
     map.addSource(id, {
@@ -29,12 +31,12 @@ const MapMarkers = ({ markers, showTitles }) => {
         filter: ['!has', 'point_count'],
         layout: {
           'icon-image': '{image}',
-          'icon-size': iconScale,
+          'icon-size': effectiveScale,
           'icon-allow-overlap': true,
           'text-field': '{title}',
           'text-allow-overlap': true,
           'text-anchor': 'bottom',
-          'text-offset': [0, -2 * iconScale],
+          'text-offset': [0, -2 * effectiveScale],
           'text-font': findFonts(map),
           'text-size': 12,
         },
@@ -50,7 +52,7 @@ const MapMarkers = ({ markers, showTitles }) => {
         source: id,
         layout: {
           'icon-image': '{image}',
-          'icon-size': iconScale,
+          'icon-size': effectiveScale,
           'icon-allow-overlap': true,
         },
       });
@@ -64,7 +66,7 @@ const MapMarkers = ({ markers, showTitles }) => {
         map.removeSource(id);
       }
     };
-  }, [showTitles]);
+  }, [showTitles, effectiveScale]);
 
   useEffect(() => {
     map.getSource(id)?.setData({

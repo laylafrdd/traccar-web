@@ -25,6 +25,8 @@ const EditItemView = ({
   onItemSaved,
   menu,
   breadcrumbs,
+  hideButtons,
+  maxWidth,
 }) => {
   const navigate = useNavigate();
   const { classes } = useSettingsStyles();
@@ -63,7 +65,12 @@ const EditItemView = ({
 
   return (
     <PageLayout menu={menu} breadcrumbs={breadcrumbs}>
-      <Container maxWidth="xs" className={classes.container}>
+      <Container
+        maxWidth={maxWidth || false}
+        className={classes.container}
+        disableGutters
+        sx={{ padding: '0 !important' }}
+      >
         {item ? (
           children
         ) : (
@@ -82,19 +89,26 @@ const EditItemView = ({
             </AccordionDetails>
           </Accordion>
         )}
-        <div className={classes.buttons}>
-          <Button color="primary" variant="outlined" onClick={() => navigate(-1)} disabled={!item}>
-            {t('sharedCancel')}
-          </Button>
-          <Button
-            color="primary"
-            variant="contained"
-            onClick={handleSave}
-            disabled={!item || !validate()}
-          >
-            {t('sharedSave')}
-          </Button>
-        </div>
+        {!hideButtons && (
+          <div className={classes.buttons}>
+            <Button
+              color="primary"
+              variant="outlined"
+              onClick={() => navigate(-1)}
+              disabled={!item}
+            >
+              {t('sharedCancel')}
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              onClick={handleSave}
+              disabled={!item || !validate()}
+            >
+              {t('sharedSave')}
+            </Button>
+          </div>
+        )}
       </Container>
     </PageLayout>
   );

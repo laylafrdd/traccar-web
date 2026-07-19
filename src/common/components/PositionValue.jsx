@@ -99,6 +99,7 @@ const PositionValue = ({ position, property, attribute }) => {
         latitude={position.latitude}
         longitude={position.longitude}
         originalAddress={value}
+        updateWhenEmpty
       />
     );
   }
@@ -111,10 +112,12 @@ const PositionValue = ({ position, property, attribute }) => {
     case 'image':
     case 'video':
     case 'audio':
-      return (
+      return device ? (
         <Link href={`/api/media/${device.uniqueId}/${value}`} target="_blank">
           {value}
         </Link>
+      ) : (
+        value
       );
     case 'totalDistance':
     case 'hours':

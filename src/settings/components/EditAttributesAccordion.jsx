@@ -4,20 +4,20 @@ import {
   Button,
   Checkbox,
   OutlinedInput,
-  FormControl,
   FormControlLabel,
   Grid,
   IconButton,
   InputAdornment,
-  InputLabel,
   Accordion,
   AccordionSummary,
   Typography,
   AccordionDetails,
+  Box,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CancelIcon from '@mui/icons-material/Cancel';
+import SettingsIcon from '@mui/icons-material/Settings';
 import AddAttributeDialog from './AddAttributeDialog';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import { useAttributePreference } from '../../common/util/preferences';
@@ -41,6 +41,7 @@ const EditAttributesAccordion = ({
   setAttributes,
   definitions,
   focusAttribute,
+  children,
 }) => {
   const { classes } = useSettingsStyles();
   const t = useTranslation();
@@ -78,9 +79,16 @@ const EditAttributesAccordion = ({
     setAttributes(updatedAttributes);
   };
 
+  const formatName = (name) => {
+    return name
+      .replace(/^[a-z]+\./, '') // remove namespace prefix if any (e.g., ui., processing.)
+      .replace(/([A-Z])/g, ' $1') // insert a space before all caps
+      .trim(); // remove leading spaces
+  };
+
   const getAttributeName = (key, subtype) => {
     const definition = definitions[key];
-    const name = definition ? definition.name : key;
+    const name = definition ? definition.name : formatName(key);
     switch (subtype) {
       case 'speed':
         return `${name} (${speedUnitString(speedUnit, t)})`;
@@ -181,26 +189,44 @@ const EditAttributesAccordion = ({
   ) : (
     <Accordion defaultExpanded={!!attribute}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant="subtitle1">{t('sharedAttributes')}</Typography>
+        <Typography variant="subtitle1" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <SettingsIcon fontSize="small" color="primary" /> {t('sharedAttributes')}
+        </Typography>
       </AccordionSummary>
       <AccordionDetails className={classes.details}>
         {convertToList(attributes).map(({ key, value, type, subtype }) => {
           if (type === 'boolean') {
             return (
-              <Grid container direction="row" justifyContent="space-between" key={key}>
+              <Grid
+                container
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                key={key}
+              >
                 <FormControlLabel
                   control={
                     <Checkbox
                       checked={value}
                       onChange={(e) => updateAttribute(key, e.target.checked)}
+                      sx={{ color: '#129661', '&.Mui-checked': { color: '#129661' } }}
                     />
                   }
-                  label={getAttributeName(key, subtype)}
+                  label={
+                    <Typography
+                      sx={{ fontFamily: 'Poppins', fontSize: '0.85rem', fontWeight: 500 }}
+                    >
+                      {getAttributeName(key, subtype)}
+                    </Typography>
+                  }
                 />
                 <IconButton
                   size="small"
-                  className={classes.removeButton}
                   onClick={() => deleteAttribute(key)}
+                  sx={{
+                    color: '#f44336',
+                    '&:hover': { backgroundColor: 'rgba(244, 67, 54, 0.05)' },
+                  }}
                 >
                   <CloseIcon fontSize="small" />
                 </IconButton>
@@ -208,33 +234,79 @@ const EditAttributesAccordion = ({
             );
           }
           return (
-            <FormControl key={key}>
-              <InputLabel>{getAttributeName(key, subtype)}</InputLabel>
+            <Box key={key} sx={{ display: 'flex', flexDirection: 'column' }}>
+              <Typography
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: '#333',
+                  fontFamily: "'Poppins', sans-serif",
+                  letterSpacing: '0.05em',
+                  marginBottom: '8px',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {getAttributeName(key, subtype)}
+              </Typography>
               <OutlinedInput
-                label={getAttributeName(key, subtype)}
                 type={type === 'number' ? 'number' : 'text'}
                 value={getDisplayValue(value, subtype)}
                 onChange={(e) => updateAttribute(key, e.target.value, type, subtype)}
                 autoFocus={focusAttribute === key}
+                sx={{
+                  backgroundColor: '#f4f6f5',
+                  borderRadius: '8px',
+                  '& fieldset': { border: 'none' },
+                  fontFamily: "'Poppins', sans-serif",
+                  fontSize: '0.9rem',
+                  fontWeight: 500,
+                  color: '#333',
+                  paddingRight: '12px',
+                  '& input': {
+                    padding: '12px 16px',
+                  },
+                }}
                 endAdornment={
                   <InputAdornment position="end">
-                    <IconButton size="small" edge="end" onClick={() => deleteAttribute(key)}>
-                      <CloseIcon fontSize="small" />
+                    <IconButton
+                      size="small"
+                      edge="end"
+                      onClick={() => deleteAttribute(key)}
+                      sx={{ color: '#dc3545' }}
+                    >
+                      <CancelIcon sx={{ fontSize: '1.4rem' }} />
                     </IconButton>
                   </InputAdornment>
                 }
               />
-            </FormControl>
+            </Box>
           );
         })}
-        <Button
-          variant="outlined"
-          color="primary"
-          onClick={() => setAddDialogShown(true)}
-          startIcon={<AddIcon />}
-        >
-          {t('sharedAdd')}
-        </Button>
+        <Box sx={{ mt: 1 }}>
+          <Button
+            variant="outlined"
+            onClick={() => setAddDialogShown(true)}
+            fullWidth
+            sx={{
+              borderRadius: '6px',
+              textTransform: 'uppercase',
+              fontWeight: 800,
+              fontFamily: "'Poppins', sans-serif",
+              fontSize: '0.82rem',
+              letterSpacing: '0.04em',
+              color: '#104437',
+              borderColor: '#c3d6d2',
+              py: 1.2,
+              '&:hover': {
+                borderColor: '#129661',
+                backgroundColor: 'rgba(18, 150, 97, 0.04)',
+              },
+            }}
+          >
+            ADD ATTRIBUTE
+          </Button>
+        </Box>
+        {children}
         <AddAttributeDialog
           open={addDialogShown}
           onResult={handleAddResult}

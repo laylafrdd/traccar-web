@@ -129,6 +129,7 @@ const StopReportPage = () => {
             latitude={item.latitude}
             longitude={item.longitude}
             originalAddress={value}
+            updateWhenEmpty
           />
         );
       default:

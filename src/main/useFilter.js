@@ -25,6 +25,12 @@ export default (
       return groupIds;
     };
 
+    const isDeviceActive = (device) => {
+      if (!device.lastUpdate) return false;
+      const fiveMinutesAgo = dayjs().subtract(5, 'minute');
+      return dayjs(device.lastUpdate).isAfter(fiveMinutesAgo);
+    };
+
     const filtered = Object.values(devices)
       .filter((device) => !filter.statuses.length || filter.statuses.includes(device.status))
       .filter(
@@ -36,27 +42,46 @@ export default (
         return [device.name, device.uniqueId, device.phone, device.model, device.contact].some(
           (s) => s && s.toLowerCase().includes(lowerCaseKeyword),
         );
+      })
+      .sort((device1, device2) => {
+        const active1 = isDeviceActive(device1);
+        const active2 = isDeviceActive(device2);
+
+        if (active1 && !active2) return -1;
+        if (!active1 && active2) return 1;
+
+        if (active1 && active2) {
+          return dayjs(device2.lastUpdate).valueOf() - dayjs(device1.lastUpdate).valueOf();
+        }
+
+        const hasTime1 = !!device1.lastUpdate;
+        const hasTime2 = !!device2.lastUpdate;
+        if (hasTime1 && !hasTime2) return -1;
+        if (!hasTime1 && hasTime2) return 1;
+
+        if (hasTime1 && hasTime2) {
+          return dayjs(device2.lastUpdate).valueOf() - dayjs(device1.lastUpdate).valueOf();
+        }
+
+        return device1.name.localeCompare(device2.name);
       });
-    switch (filterSort) {
-      case 'name':
-        filtered.sort((device1, device2) => device1.name.localeCompare(device2.name));
-        break;
-      case 'lastUpdate':
-        filtered.sort((device1, device2) => {
-          const time1 = device1.lastUpdate ? dayjs(device1.lastUpdate).valueOf() : 0;
-          const time2 = device2.lastUpdate ? dayjs(device2.lastUpdate).valueOf() : 0;
-          return time2 - time1;
-        });
-        break;
-      default:
-        break;
+
+    if (filterSort === 'name') {
+      filtered.sort((device1, device2) => device1.name.localeCompare(device2.name));
+    } else if (filterSort === 'lastUpdate') {
+      filtered.sort((device1, device2) => {
+        const time1 = device1.lastUpdate ? dayjs(device1.lastUpdate).valueOf() : 0;
+        const time2 = device2.lastUpdate ? dayjs(device2.lastUpdate).valueOf() : 0;
+        return time2 - time1;
+      });
     }
+    const resultPositions = filterMap
+      ? filtered.map((device) => positions[device.id]).filter(Boolean)
+      : Object.values(positions);
+
     setFilteredDevices(filtered);
-    setFilteredPositions(
-      filterMap
-        ? filtered.map((device) => positions[device.id]).filter(Boolean)
-        : Object.values(positions),
-    );
+    const finalPositions = resultPositions.length > 0 ? resultPositions : Object.values(positions);
+    setFilteredPositions(finalPositions);
   }, [
     keyword,
     filter,

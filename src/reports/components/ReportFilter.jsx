@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
   Button,
   TextField,
   Typography,
+  useTheme,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { useTranslation } from '../../common/components/LocalizationProvider';
@@ -29,6 +30,7 @@ export const updateReportParams = (searchParams, setSearchParams, key, values) =
 const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, loading }) => {
   const { classes } = useReportStyles();
   const t = useTranslation();
+  const theme = useTheme();
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -69,16 +71,11 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
     return loading;
   };
   const disabled = evaluateDisabled();
-  const loaded = from && to && !loading;
 
   const evaluateOptions = () => {
     const result = {
       json: t('reportShow'),
     };
-    if (onExport && loaded) {
-      result.export = t('reportExport');
-      result.print = t('reportPrint');
-    }
     if (onSchedule && !readonly) {
       result.schedule = t('reportSchedule');
     }
@@ -166,8 +163,18 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
     <div className={classes.filter}>
       {deviceType !== 'none' && (
         <div className={classes.filterItem}>
+          <Typography
+            sx={{
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              mb: 1,
+              letterSpacing: '0.05em',
+              color: theme.palette.text.secondary,
+            }}
+          >
+            {t(deviceType === 'multiple' ? 'deviceTitle' : 'reportDevice').toUpperCase()}
+          </Typography>
           <SelectField
-            label={t(deviceType === 'multiple' ? 'deviceTitle' : 'reportDevice')}
             data={deviceList}
             value={deviceType === 'multiple' ? deviceIds : deviceIds.find(() => true)}
             placeholder={
@@ -180,14 +187,30 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
             }}
             multiple={deviceType === 'multiple'}
             singleLine={deviceType === 'multiple'}
+            size="small"
             fullWidth
+            sx={{
+              backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+              borderRadius: '4px',
+              '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+            }}
           />
         </div>
       )}
       {deviceType === 'multiple' && (
         <div className={classes.filterItem}>
+          <Typography
+            sx={{
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              mb: 1,
+              letterSpacing: '0.05em',
+              color: theme.palette.text.secondary,
+            }}
+          >
+            {t('settingsGroups').toUpperCase()}
+          </Typography>
           <SelectField
-            label={t('settingsGroups')}
             data={groupList}
             value={groupIds}
             onChange={(e) => {
@@ -196,19 +219,40 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
             }}
             multiple
             singleLine
+            size="small"
             fullWidth
+            sx={{
+              backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+              borderRadius: '4px',
+              '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+            }}
           />
         </div>
       )}
       {selectedOption !== 'schedule' ? (
         <>
           <div className={classes.filterItem}>
-            <FormControl fullWidth>
-              <InputLabel>{t('reportPeriod')}</InputLabel>
+            <Typography
+              sx={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                mb: 1,
+                letterSpacing: '0.05em',
+                color: theme.palette.text.secondary,
+              }}
+            >
+              {t('reportPeriod').toUpperCase()}
+            </Typography>
+            <FormControl fullWidth size="small">
               <Select
-                label={t('reportPeriod')}
                 value={period}
+                size="small"
                 onChange={(e) => setPeriod(e.target.value)}
+                sx={{
+                  backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+                  borderRadius: '4px',
+                  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                }}
               >
                 <MenuItem value="today">{t('reportToday')}</MenuItem>
                 <MenuItem value="yesterday">{t('reportYesterday')}</MenuItem>
@@ -222,23 +266,55 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
           </div>
           {period === 'custom' && (
             <div className={classes.filterItem}>
+              <Typography
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  mb: 1,
+                  letterSpacing: '0.05em',
+                  color: theme.palette.text.secondary,
+                }}
+              >
+                {t('reportFrom').toUpperCase()}
+              </Typography>
               <TextField
-                label={t('reportFrom')}
                 type="datetime-local"
                 value={customFrom}
+                size="small"
                 onChange={(e) => setCustomFrom(e.target.value)}
                 fullWidth
+                sx={{
+                  backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+                  borderRadius: '4px',
+                  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                }}
               />
             </div>
           )}
           {period === 'custom' && (
             <div className={classes.filterItem}>
+              <Typography
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  mb: 1,
+                  letterSpacing: '0.05em',
+                  color: theme.palette.text.secondary,
+                }}
+              >
+                {t('reportTo').toUpperCase()}
+              </Typography>
               <TextField
-                label={t('reportTo')}
                 type="datetime-local"
                 value={customTo}
+                size="small"
                 onChange={(e) => setCustomTo(e.target.value)}
                 fullWidth
+                sx={{
+                  backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+                  borderRadius: '4px',
+                  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                }}
               />
             </div>
           )}
@@ -246,20 +322,52 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
       ) : (
         <>
           <div className={classes.filterItem}>
+            <Typography
+              sx={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                mb: 1,
+                letterSpacing: '0.05em',
+                color: theme.palette.text.secondary,
+              }}
+            >
+              {t('sharedDescription').toUpperCase()}
+            </Typography>
             <TextField
               value={description || ''}
               onChange={(event) => setDescription(event.target.value)}
-              label={t('sharedDescription')}
+              size="small"
               fullWidth
+              sx={{
+                backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+                borderRadius: '4px',
+                '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+              }}
             />
           </div>
           <div className={classes.filterItem}>
+            <Typography
+              sx={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                mb: 1,
+                letterSpacing: '0.05em',
+                color: theme.palette.text.secondary,
+              }}
+            >
+              {t('sharedCalendar').toUpperCase()}
+            </Typography>
             <SelectField
               value={calendarId}
               onChange={(event) => setCalendarId(Number(event.target.value))}
               endpoint="/api/calendars"
-              label={t('sharedCalendar')}
+              size="small"
               fullWidth
+              sx={{
+                backgroundColor: theme.palette.mode === 'dark' ? '#2f2f2f' : '#f5f7f5',
+                borderRadius: '4px',
+                '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+              }}
             />
           </div>
         </>
@@ -269,25 +377,66 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
         {Object.keys(options).length === 1 ? (
           <Button
             fullWidth
-            variant="outlined"
-            color="secondary"
+            variant="contained"
             disabled={disabled}
             onClick={onClick}
+            sx={{
+              background: 'linear-gradient(90deg, #0F4F48 0%, #129661 100%)',
+              color: '#ffffff !important',
+              borderRadius: '8px',
+              fontWeight: 700,
+              fontSize: '0.9rem',
+              height: '40px',
+              textTransform: 'none',
+              fontFamily: "'Poppins', sans-serif",
+              '&:disabled': {
+                opacity: 0.5,
+                background: 'linear-gradient(90deg, #0F4F48 0%, #129661 100%)',
+                color: 'rgba(255, 255, 255, 0.8) !important',
+              },
+            }}
+            endIcon={<SearchIcon sx={{ color: 'inherit' }} />}
           >
-            <Typography variant="button" noWrap>
-              {t(loading ? 'sharedLoading' : 'reportShow')}
-            </Typography>
+            {t(loading ? 'sharedLoading' : 'reportShow')}
           </Button>
         ) : (
           <SplitButton
             fullWidth
-            variant="outlined"
-            color="secondary"
+            variant="contained"
             disabled={disabled}
             onClick={onClick}
             selected={selectedOption}
             setSelected={onSelected}
             options={options}
+            sx={{
+              height: '40px',
+              borderRadius: '8px',
+              boxShadow: 'none',
+              alignItems: 'stretch',
+              '& .MuiButton-root': {
+                height: '100%',
+                background: 'linear-gradient(90deg, #0F4F48 0%, #129661 100%)',
+                color: '#ffffff !important',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                textTransform: 'none',
+                fontFamily: "'Poppins', sans-serif",
+                border: 'none',
+                '&:disabled': {
+                  opacity: 0.5,
+                  background: 'linear-gradient(90deg, #0F4F48 0%, #129661 100%)',
+                  color: 'rgba(255, 255, 255, 0.8) !important',
+                },
+              },
+              '& .MuiButton-root:hover': {
+                opacity: 0.9,
+                border: 'none',
+              },
+              '& .MuiButtonGroup-grouped:not(:last-of-type)': {
+                borderRight: '1px solid rgba(255,255,255,0.2)',
+              },
+            }}
+            endIcon={<SearchIcon sx={{ color: 'inherit' }} />}
           />
         )}
       </div>

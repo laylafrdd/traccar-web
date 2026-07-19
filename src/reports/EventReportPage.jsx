@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
   Table,
@@ -12,6 +11,7 @@ import {
   TableBody,
   Link,
   IconButton,
+  Typography,
 } from '@mui/material';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
@@ -145,7 +145,8 @@ const EventReportPage = () => {
   const onExport = useCatch(async () => {
     const sheets = new Map();
     items.forEach((item) => {
-      const deviceName = devices[item.deviceId].name;
+      const device = devices[item.deviceId];
+      const deviceName = device?.name || 'Unknown Device';
       if (!sheets.has(deviceName)) {
         sheets.set(deviceName, []);
       }
@@ -178,8 +179,10 @@ const EventReportPage = () => {
   const formatValue = (item, key) => {
     const value = item[key];
     switch (key) {
-      case 'deviceId':
-        return devices[value].name;
+      case 'deviceId': {
+        const device = devices[value];
+        return device?.name || '';
+      }
       case 'eventTime':
         return formatTime(value, 'seconds');
       case 'type':
@@ -200,6 +203,7 @@ const EventReportPage = () => {
               latitude={position.latitude}
               longitude={position.longitude}
               originalAddress={position.address}
+              updateWhenEmpty
             />
           );
         }
@@ -255,11 +259,21 @@ const EventReportPage = () => {
               loading={loading}
             >
               <div className={classes.filterItem}>
-                <FormControl fullWidth>
-                  <InputLabel>{t('reportEventTypes')}</InputLabel>
+                <Typography
+                  sx={{
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    mb: 1,
+                    letterSpacing: '0.05em',
+                    color: '#333',
+                  }}
+                >
+                  {t('reportEventTypes').toUpperCase()}
+                </Typography>
+                <FormControl fullWidth size="small">
                   <Select
-                    label={t('reportEventTypes')}
                     value={eventTypes}
+                    size="small"
                     onChange={(e, child) => {
                       let values = e.target.value;
                       const clicked = child.props.value;
@@ -269,6 +283,11 @@ const EventReportPage = () => {
                       updateReportParams(searchParams, setSearchParams, 'eventType', values);
                     }}
                     multiple
+                    sx={{
+                      backgroundColor: '#f5f7f5',
+                      borderRadius: '4px',
+                      '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                    }}
                   >
                     {allEventTypes.map(([key, string]) => (
                       <MenuItem key={key} value={key}>
@@ -280,17 +299,33 @@ const EventReportPage = () => {
               </div>
               {eventTypes[0] !== 'allEvents' && eventTypes.includes('alarm') && (
                 <div className={classes.filterItem}>
+                  <Typography
+                    sx={{
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      mb: 1,
+                      letterSpacing: '0.05em',
+                      color: '#333',
+                    }}
+                  >
+                    {t('sharedAlarms').toUpperCase()}
+                  </Typography>
                   <SelectField
                     multiple
                     singleLine
+                    size="small"
                     value={alarmTypes}
                     onChange={(e) =>
                       updateReportParams(searchParams, setSearchParams, 'alarmType', e.target.value)
                     }
                     data={alarms}
                     keyGetter={(it) => it.key}
-                    label={t('sharedAlarms')}
                     fullWidth
+                    sx={{
+                      backgroundColor: '#f5f7f5',
+                      borderRadius: '4px',
+                      '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                    }}
                   />
                 </div>
               )}
@@ -324,7 +359,7 @@ const EventReportPage = () => {
                         ))) ||
                         ''}
                     </TableCell>
-                    <TableCell>{devices[item.deviceId].name}</TableCell>
+                    <TableCell>{devices[item.deviceId]?.name || ''}</TableCell>
                     {columns.map((key) => (
                       <TableCell key={key}>{formatValue(item, key)}</TableCell>
                     ))}

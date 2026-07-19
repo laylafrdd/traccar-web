@@ -30,15 +30,17 @@ const ErrorHandler = () => {
 
   const [expanded, setExpanded] = useState(false);
 
+  const handleClose = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    dispatch(errorsActions.pop());
+  };
+
   return (
     <>
-      <Snackbar open={Boolean(error) && !expanded}>
-        <Alert
-          elevation={6}
-          onClose={() => dispatch(errorsActions.pop())}
-          severity="error"
-          variant="filled"
-        >
+      <Snackbar open={Boolean(error) && !expanded} autoHideDuration={6000} onClose={handleClose}>
+        <Alert elevation={6} onClose={handleClose} severity="error" variant="filled">
           {displayMessage}
           {multiline && (
             <>

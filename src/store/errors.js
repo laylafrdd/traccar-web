@@ -7,7 +7,9 @@ const { reducer, actions } = createSlice({
   },
   reducers: {
     push(state, action) {
-      state.errors.push(action.payload);
+      if (!state.errors.includes(action.payload)) {
+        state.errors.push(action.payload);
+      }
     },
     pop(state) {
       if (state.errors.length) {

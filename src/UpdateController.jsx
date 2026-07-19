@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react';
 import { Snackbar, IconButton } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useSelector } from 'react-redux';
@@ -7,6 +8,7 @@ import { useTranslation } from './common/components/LocalizationProvider';
 // Based on https://vite-pwa-org.netlify.app/frameworks/react.html
 const UpdateController = () => {
   const t = useTranslation();
+  const intervalRef = useRef(null);
 
   const swUpdateInterval = useSelector(
     (state) => state.session.server.attributes.serviceWorkerUpdateInterval || 3600000,
@@ -18,7 +20,7 @@ const UpdateController = () => {
   } = useRegisterSW({
     onRegisteredSW(swUrl, swRegistration) {
       if (swUpdateInterval > 0 && swRegistration) {
-        setInterval(async () => {
+        intervalRef.current = setInterval(async () => {
           if (!(!swRegistration.installing && navigator)) {
             return;
           }
@@ -42,6 +44,14 @@ const UpdateController = () => {
       }
     },
   });
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 
   return (
     <Snackbar

@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { Table, TableRow, TableCell, TableHead, TableBody } from '@mui/material';
+import { Table, TableRow, TableCell, TableHead, TableBody, Button } from '@mui/material';
 import { useEffectAsync } from '../reactHelper';
 import usePositionAttributes from '../common/attributes/usePositionAttributes';
 import { formatDistance, formatSpeed } from '../common/util/formatter';
@@ -8,7 +9,6 @@ import { useAttributePreference } from '../common/util/preferences';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
-import CollectionFab from './components/CollectionFab';
 import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
 import SearchHeader, { filterByKeyword } from './components/SearchHeader';
@@ -18,6 +18,7 @@ import fetchOrThrow from '../common/util/fetchOrThrow';
 const MaintenacesPage = () => {
   const { classes } = useSettingsStyles();
   const t = useTranslation();
+  const navigate = useNavigate();
 
   const positionAttributes = usePositionAttributes(t);
 
@@ -63,7 +64,31 @@ const MaintenacesPage = () => {
   };
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'sharedMaintenance']}>
+    <PageLayout
+      menu={<SettingsMenu />}
+      breadcrumbs={['settingsTitle', 'sharedMaintenance']}
+      action={
+        <Button
+          variant="contained"
+          startIcon={<img src="/icon/add.png" alt="" style={{ width: '20px', height: '20px' }} />}
+          onClick={() => navigate('/settings/maintenance')}
+          sx={{
+            background: 'linear-gradient(90deg, #0F4F48 0%, #129661 100%)',
+            '&:hover': { background: 'linear-gradient(90deg, #0c3d37 0%, #0f7a4e 100%)' },
+            borderRadius: '8px',
+            textTransform: 'none',
+            px: 3,
+            py: 1.1,
+            fontWeight: 500,
+            letterSpacing: '0.06em',
+            fontFamily: 'Poppins',
+            boxShadow: '0 4px 12px rgba(16, 68, 55, 0.2)',
+          }}
+        >
+          {t('sharedAdd')}
+        </Button>
+      }
+    >
       <SearchHeader keyword={searchKeyword} setKeyword={setSearchKeyword} />
       <Table className={classes.table}>
         <TableHead>
@@ -98,7 +123,6 @@ const MaintenacesPage = () => {
           )}
         </TableBody>
       </Table>
-      <CollectionFab editPath="/settings/maintenance" />
     </PageLayout>
   );
 };

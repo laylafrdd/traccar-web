@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
   Table,
@@ -11,6 +10,7 @@ import {
   TableRow,
   TableBody,
   TableCell,
+  Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import {
@@ -140,58 +140,75 @@ const SummaryReportPage = () => {
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportSummary']}>
-      <div className={classes.header}>
-        <ReportFilter
-          onShow={onShow}
-          onExport={onExport}
-          onSchedule={onSchedule}
-          deviceType="multiple"
-          loading={loading}
-        >
-          <div className={classes.filterItem}>
-            <FormControl fullWidth>
-              <InputLabel>{t('sharedType')}</InputLabel>
-              <Select
-                label={t('sharedType')}
-                value={daily}
-                onChange={(e) =>
-                  updateReportParams(searchParams, setSearchParams, 'daily', [
-                    String(e.target.value),
-                  ])
-                }
+      <div className={classes.containerMain}>
+        <div className={classes.header}>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            onSchedule={onSchedule}
+            deviceType="multiple"
+            loading={loading}
+          >
+            <div className={classes.filterItem}>
+              <Typography
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  mb: 1,
+                  letterSpacing: '0.05em',
+                  color: '#333',
+                }}
               >
-                <MenuItem value={false}>{t('reportSummary')}</MenuItem>
-                <MenuItem value>{t('reportDaily')}</MenuItem>
-              </Select>
-            </FormControl>
-          </div>
-          <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-        </ReportFilter>
+                {t('sharedType').toUpperCase()}
+              </Typography>
+              <FormControl fullWidth size="small">
+                <Select
+                  value={daily}
+                  size="small"
+                  onChange={(e) =>
+                    updateReportParams(searchParams, setSearchParams, 'daily', [
+                      String(e.target.value),
+                    ])
+                  }
+                  sx={{
+                    backgroundColor: '#f5f7f5',
+                    borderRadius: '4px',
+                    '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                  }}
+                >
+                  <MenuItem value={false}>{t('reportSummary')}</MenuItem>
+                  <MenuItem value>{t('reportDaily')}</MenuItem>
+                </Select>
+              </FormControl>
+            </div>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </div>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedDevice')}</TableCell>
+              {columns.map((key) => (
+                <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {!loading ? (
+              items.map((item) => (
+                <TableRow key={`${item.deviceId}_${Date.parse(item.startTime)}`}>
+                  <TableCell>{devices[item.deviceId].name}</TableCell>
+                  {columns.map((key) => (
+                    <TableCell key={key}>{formatValue(item, key)}</TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableShimmer columns={columns.length + 1} />
+            )}
+          </TableBody>
+        </Table>
       </div>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedDevice')}</TableCell>
-            {columns.map((key) => (
-              <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {!loading ? (
-            items.map((item) => (
-              <TableRow key={`${item.deviceId}_${Date.parse(item.startTime)}`}>
-                <TableCell>{devices[item.deviceId].name}</TableCell>
-                {columns.map((key) => (
-                  <TableCell key={key}>{formatValue(item, key)}</TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableShimmer columns={columns.length + 1} />
-          )}
-        </TableBody>
-      </Table>
     </PageLayout>
   );
 };

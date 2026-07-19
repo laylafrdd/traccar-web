@@ -1,7 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibregl from 'maplibre-gl';
 import { googleProtocol } from 'maplibre-google-maps';
-import React, { useRef, useLayoutEffect, useEffect, useState, useMemo } from 'react';
+import React, { useRef, useEffect, useState, useMemo, useLayoutEffect } from 'react';
 import { useTheme } from '@mui/material';
 import { SwitcherControl } from '../switcher/switcher';
 import { useAttributePreference, usePreference } from '../../common/util/preferences';
@@ -17,9 +17,23 @@ element.style.boxSizing = 'initial';
 
 maplibregl.addProtocol('google', googleProtocol);
 
-export const map = new maplibregl.Map({
+const map = new maplibregl.Map({
   container: element,
   attributionControl: false,
+  center: [118.0, -2.5],
+  zoom: 5,
+});
+
+map.on('styleimagemissing', (e) => {
+  const id = e.id;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (ctx) {
+    const imageData = ctx.getImageData(0, 0, 1, 1);
+    map.addImage(id, imageData);
+  }
 });
 
 let ready = false;
@@ -44,11 +58,13 @@ const initMap = async () => {
   if (!map.hasImage('background')) {
     Object.entries(mapImages).forEach(([key, value]) => {
       map.addImage(key, value, {
-        pixelRatio: window.devicePixelRatio,
+        pixelRatio: 1,
       });
     });
   }
 };
+
+export { map };
 
 const MapView = ({ children }) => {
   const theme = useTheme();
@@ -99,16 +115,11 @@ const MapView = ({ children }) => {
 
   useEffect(() => {
     const attribution = new maplibregl.AttributionControl({ compact: true });
-    const navigation = new maplibregl.NavigationControl();
     map.addControl(attribution, theme.direction === 'rtl' ? 'bottom-left' : 'bottom-right');
-    map.addControl(navigation, theme.direction === 'rtl' ? 'top-left' : 'top-right');
-    map.addControl(switcher, theme.direction === 'rtl' ? 'top-left' : 'top-right');
     return () => {
-      map.removeControl(switcher);
-      map.removeControl(navigation);
       map.removeControl(attribution);
     };
-  }, [theme.direction, switcher]);
+  }, [theme.direction]);
 
   useEffect(() => {
     if (maxZoom) {
@@ -123,6 +134,8 @@ const MapView = ({ children }) => {
   useEffect(() => {
     const filteredStyles = mapStyles.filter((s) => s.available && activeMapStyles.includes(s.id));
     const styles = filteredStyles.length ? filteredStyles : mapStyles.filter((s) => s.id === 'osm');
+
+    switcher.onAdd(map);
     switcher.updateStyles(styles, defaultMapStyle);
   }, [mapStyles, defaultMapStyle, activeMapStyles, switcher]);
 

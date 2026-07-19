@@ -36,6 +36,7 @@ const SelectField = ({
   helperText,
   placeholder,
   singleLine,
+  size,
 }) => {
   const { classes } = useStyles();
   const [items, setItems] = useState();
@@ -68,7 +69,7 @@ const SelectField = ({
 
     return (
       <Autocomplete
-        size={singleLine ? 'small' : 'medium'}
+        size={size || (singleLine ? 'small' : 'medium')}
         multiple={multiple}
         className={multiple && singleLine ? classes.autocompleteMultiple : undefined}
         options={items}

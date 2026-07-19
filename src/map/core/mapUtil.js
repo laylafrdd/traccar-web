@@ -10,8 +10,8 @@ export const loadImage = (url) =>
 
 const canvasTintImage = (image, color) => {
   const canvas = document.createElement('canvas');
-  canvas.width = image.width * devicePixelRatio;
-  canvas.height = image.height * devicePixelRatio;
+  canvas.width = image.width;
+  canvas.height = image.height;
   canvas.style.width = `${image.width}px`;
   canvas.style.height = `${image.height}px`;
 
@@ -31,8 +31,8 @@ const canvasTintImage = (image, color) => {
 
 export const prepareIcon = (background, icon, color) => {
   const canvas = document.createElement('canvas');
-  canvas.width = background.width * devicePixelRatio;
-  canvas.height = background.height * devicePixelRatio;
+  canvas.width = background.width;
+  canvas.height = background.height;
   canvas.style.width = `${background.width}px`;
   canvas.style.height = `${background.height}px`;
 
@@ -104,8 +104,9 @@ export const geofenceToFeature = (theme, item) => {
 export const geometryToArea = (geometry) => stringify(reverseCoordinates(geometry));
 
 export const findFonts = (map) => {
-  const { glyphs } = map.getStyle();
-  if (glyphs.startsWith('https://tiles.openfreemap.org')) {
+  const style = map.getStyle();
+  if (!style || !style.glyphs) return ['Open Sans Regular', 'Arial Unicode MS Regular'];
+  if (style.glyphs.startsWith('https://tiles.openfreemap.org')) {
     return ['Noto Sans Regular'];
   }
   return ['Open Sans Regular', 'Arial Unicode MS Regular'];

@@ -1,6 +1,6 @@
-import { useTheme } from '@mui/material/styles';
 import { useId, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useTheme } from '@mui/material/styles';
 import { map } from './core/MapView';
 import getSpeedColor from '../common/util/colors';
 import { useAttributePreference } from '../common/util/preferences';
@@ -68,21 +68,28 @@ const MapRoutePath = ({ positions }) => {
     const maxSpeed = positions.map((p) => p.speed).reduce((a, b) => Math.max(a, b), -Infinity);
     const features = [];
     for (let i = 0; i < positions.length - 1; i += 1) {
-      features.push({
-        type: 'Feature',
-        geometry: {
-          type: 'LineString',
-          coordinates: [
-            [positions[i].longitude, positions[i].latitude],
-            [positions[i + 1].longitude, positions[i + 1].latitude],
-          ],
-        },
-        properties: {
-          color: reportColor || getSpeedColor(positions[i + 1].speed, minSpeed, maxSpeed),
-          width: mapLineWidth,
-          opacity: mapLineOpacity,
-        },
-      });
+      if (
+        positions[i].latitude !== null &&
+        positions[i].longitude !== null &&
+        positions[i + 1].latitude !== null &&
+        positions[i + 1].longitude !== null
+      ) {
+        features.push({
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [positions[i].longitude, positions[i].latitude],
+              [positions[i + 1].longitude, positions[i + 1].latitude],
+            ],
+          },
+          properties: {
+            color: reportColor || getSpeedColor(positions[i + 1].speed, minSpeed, maxSpeed),
+            width: mapLineWidth,
+            opacity: mapLineOpacity,
+          },
+        });
+      }
     }
     map.getSource(id)?.setData({
       type: 'FeatureCollection',

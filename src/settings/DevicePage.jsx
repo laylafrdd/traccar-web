@@ -19,12 +19,14 @@ import deviceCategories from '../common/util/deviceCategories';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import useDeviceAttributes from '../common/attributes/useDeviceAttributes';
 import { useAdministrator } from '../common/util/permissions';
-import SettingsMenu from './components/SettingsMenu';
 import useCommonDeviceAttributes from '../common/attributes/useCommonDeviceAttributes';
 import { useCatch } from '../reactHelper';
 import useSettingsStyles from './common/useSettingsStyles';
 import QrCodeDialog from '../common/components/QrCodeDialog';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import TuneIcon from '@mui/icons-material/Tune';
+import ImageIcon from '@mui/icons-material/Image';
 
 const DevicePage = () => {
   const { classes } = useSettingsStyles();
@@ -51,8 +53,7 @@ const DevicePage = () => {
       });
       setItem({ ...item, attributes: { ...item.attributes, deviceImage: await response.text() } });
     } else if (!newFile) {
-      // eslint-disable-next-line no-unused-vars
-      const { deviceImage, ...remainingAttributes } = item.attributes || {};
+      const { ...remainingAttributes } = item.attributes || {};
       setItem({ ...item, attributes: remainingAttributes });
     }
   });
@@ -65,14 +66,18 @@ const DevicePage = () => {
       item={item}
       setItem={setItem}
       validate={validate}
-      menu={<SettingsMenu />}
       breadcrumbs={['settingsTitle', 'sharedDevice']}
     >
       {item && (
         <>
           <Accordion defaultExpanded>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+              >
+                <AssignmentIcon fontSize="small" color="primary" /> {t('sharedRequired')}
+              </Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
               <TextField
@@ -91,7 +96,12 @@ const DevicePage = () => {
           </Accordion>
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle1">{t('sharedExtra')}</Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+              >
+                <TuneIcon fontSize="small" color="primary" /> {t('sharedExtra')}
+              </Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
               <SelectField
@@ -161,7 +171,12 @@ const DevicePage = () => {
           {item.id && (
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">{t('attributeDeviceImage')}</Typography>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                >
+                  <ImageIcon fontSize="small" color="primary" /> {t('attributeDeviceImage')}
+                </Typography>
               </AccordionSummary>
               <AccordionDetails className={classes.details}>
                 <MuiFileInput

@@ -6,7 +6,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['build/**', 'switcher.js', 'theme.js', 'vite.config.js'],
+    ignores: ['build/**', 'switcher.js', 'theme.js', 'vite.config.js', 'dev-dist/**'],
   },
   js.configs.recommended,
   {

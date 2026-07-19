@@ -76,6 +76,14 @@ export default async () => {
   const background = await loadImage(backgroundSvg);
   mapImages.background = await prepareIcon(background);
   mapImages.direction = await prepareIcon(await loadImage(directionSvg));
+
+  const [idleIcon, parkingIcon] = await Promise.all([
+    loadImage('/icon/idle.png'),
+    loadImage('/icon/parking.png'),
+  ]);
+  mapImages['idle-icon'] = idleIcon;
+  mapImages['parking-icon'] = parkingIcon;
+
   await Promise.all(
     Object.keys(mapIcons).map(async (category) => {
       const results = [];

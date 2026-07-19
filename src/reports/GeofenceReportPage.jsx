@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { formatNumericHours, formatTime } from '../common/util/formatter';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { useTranslation } from '../common/components/LocalizationProvider';
@@ -65,7 +65,7 @@ const GeofenceReportPage = () => {
       case 'endTime':
         return formatTime(item[key], 'minutes');
       case 'duration':
-        return formatNumericHours(Date.parse(item.endTime) - Date.parse(item.startTime), t);
+        return formatNumericHours(Date.parse(item.endTime) - Date.parse(-item.startTime), t);
       default:
         return item[key];
     }
@@ -73,50 +73,68 @@ const GeofenceReportPage = () => {
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'sharedGeofences']}>
-      <div className={classes.header}>
-        <ReportFilter onShow={onShow} deviceType="multiple" loading={loading}>
-          <div className={classes.filterItem}>
-            <SelectField
-              label={t('sharedGeofences')}
-              value={geofenceIds}
-              onChange={(e) =>
-                updateReportParams(searchParams, setSearchParams, 'geofenceId', e.target.value)
-              }
-              endpoint="/api/geofences"
-              multiple
-              singleLine
-              fullWidth
-            />
-          </div>
-          <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-        </ReportFilter>
-      </div>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedDevice')}</TableCell>
-            {columns.map((key) => (
-              <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {!loading ? (
-            items.map((item) => (
-              <TableRow
-                key={`${item.deviceId}_${item.geofenceId}_${item.startTime}_${item.endTime}`}
+      <div className={classes.containerMain}>
+        <div className={classes.header}>
+          <ReportFilter onShow={onShow} deviceType="multiple" loading={loading}>
+            <div className={classes.filterItem}>
+              <Typography
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  mb: 1,
+                  letterSpacing: '0.05em',
+                  color: '#333',
+                }}
               >
-                <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
-                {columns.map((key) => (
-                  <TableCell key={key}>{formatValue(item, key)}</TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableShimmer columns={columns.length + 1} />
-          )}
-        </TableBody>
-      </Table>
+                {t('sharedGeofences').toUpperCase()}
+              </Typography>
+              <SelectField
+                value={geofenceIds}
+                onChange={(e) =>
+                  updateReportParams(searchParams, setSearchParams, 'geofenceId', e.target.value)
+                }
+                endpoint="/api/geofences"
+                multiple
+                singleLine
+                size="small"
+                fullWidth
+                sx={{
+                  backgroundColor: '#f5f7f5',
+                  borderRadius: '4px',
+                  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                }}
+              />
+            </div>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </div>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedDevice')}</TableCell>
+              {columns.map((key) => (
+                <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {!loading ? (
+              items.map((item) => (
+                <TableRow
+                  key={`${item.deviceId}_${item.geofenceId}_${item.startTime}_${item.endTime}`}
+                >
+                  <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
+                  {columns.map((key) => (
+                    <TableCell key={key}>{formatValue(item, key)}</TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableShimmer columns={columns.length + 1} />
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </PageLayout>
   );
 };

@@ -5,6 +5,8 @@ import { useAttributePreference } from '../common/util/preferences';
 import { useEffectAsync } from '../reactHelper';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
+const MOTION_REFRESH_INTERVAL = 5 * 60 * 1000;
+
 const buildSegments = (events, fromTimestamp, toTimestamp) => {
   const segments = [];
   let cursor = fromTimestamp;
@@ -89,7 +91,7 @@ const MotionController = () => {
     };
 
     await refreshMotion();
-    const interval = setInterval(refreshMotion, 5 * 60 * 1000);
+    const interval = setInterval(refreshMotion, MOTION_REFRESH_INTERVAL);
 
     return () => {
       active = false;

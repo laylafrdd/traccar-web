@@ -14,6 +14,7 @@ const LinkField = ({
   keyLink,
   keyGetter = (item) => item.id,
   titleGetter = (item) => item.name,
+  sx,
 }) => {
   const t = useTranslation();
   const [active, setActive] = useState(false);
@@ -45,7 +46,7 @@ const LinkField = ({
 
   const onChange = useCatchCallback(
     async (value) => {
-      const oldValue = linked.map((it) => keyGetter(it));
+      const oldValue = (linked || []).map((it) => keyGetter(it));
       const newValue = value.map((it) => keyGetter(it));
       if (!newValue.find((it) => it < 0)) {
         const results = [];
@@ -90,12 +91,34 @@ const LinkField = ({
           <TextField
             {...params}
             label={label}
-            slotProps={{ inputLabel: { shrink: true } }}
+            slotProps={{
+              inputLabel: { shrink: true, sx: { fontFamily: 'Poppins', fontSize: '0.9rem' } },
+            }}
             placeholder={!active ? t('reportShow') : null}
+            sx={{
+              ...sx,
+              '& .MuiOutlinedInput-root': {
+                fontFamily: 'Poppins',
+                fontSize: '0.9rem',
+              },
+            }}
           />
         )}
         value={(items && linked) || []}
         onChange={(_, value) => onChange(value)}
+        sx={{
+          '& .MuiAutocomplete-tag': {
+            fontFamily: 'Poppins',
+            fontSize: '0.8rem',
+            fontWeight: 500,
+            backgroundColor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(18, 150, 97, 0.1)',
+            color: (theme) => (theme.palette.mode === 'dark' ? '#22C55E' : '#104437'),
+            border: '1px solid',
+            borderColor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(18, 150, 97, 0.2)',
+          },
+        }}
         open={open}
         onOpen={() => {
           setOpen(true);
