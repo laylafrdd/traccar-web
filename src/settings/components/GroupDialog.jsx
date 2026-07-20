@@ -19,7 +19,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import LayersIcon from '@mui/icons-material/Layers';
 import SelectField from '../../common/components/SelectField';
 import { useTranslation } from '../../common/components/LocalizationProvider';
-import { useCatch, useEffectAsync } from '../../reactHelper';
+import { useCatch, useAsyncTask } from '../../reactHelper';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
 import EditAttributesAccordion from './EditAttributesAccordion';
 import useCommonDeviceAttributes from '../../common/attributes/useCommonDeviceAttributes';
@@ -31,7 +31,7 @@ const GroupDialog = ({ open, groupId, onClose, onSaved }) => {
   const commonDeviceAttributes = useCommonDeviceAttributes(t);
   const groupAttributes = useGroupAttributes(t);
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     if (open) {
       if (groupId) {
         const response = await fetchOrThrow(`/api/groups/${groupId}`);

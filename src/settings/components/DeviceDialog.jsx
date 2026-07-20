@@ -23,7 +23,7 @@ import { useTranslation } from '../../common/components/LocalizationProvider';
 import useDeviceAttributes from '../../common/attributes/useDeviceAttributes';
 import { useAdministrator } from '../../common/util/permissions';
 import useCommonDeviceAttributes from '../../common/attributes/useCommonDeviceAttributes';
-import { useCatch, useEffectAsync } from '../../reactHelper';
+import { useCatch, useAsyncTask } from '../../reactHelper';
 import QrCodeDialog from '../../common/components/QrCodeDialog';
 import EditAttributesAccordion from './EditAttributesAccordion';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
@@ -39,7 +39,7 @@ const DeviceDialog = ({ open, deviceId, onClose, onSaved }) => {
   const [showQr, setShowQr] = useState(false);
 
   // Load device data jika edit (ada deviceId), atau inisialisasi kosong jika add baru
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     if (open) {
       if (deviceId) {
         const response = await fetchOrThrow(`/api/devices/${deviceId}`);

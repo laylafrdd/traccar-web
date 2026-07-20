@@ -21,7 +21,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddLocationIcon from '@mui/icons-material/AddLocation';
-import { useCatch, useEffectAsync } from '../reactHelper';
+import { useCatch, useAsyncTask } from '../reactHelper';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { tasksActions } from '../store';
 
@@ -43,7 +43,7 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
   });
   const [editMode, setEditMode] = useState(false);
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     if (open) {
       if (taskId) {
         const response = await fetchOrThrow(`/api/tasks/${taskId}`);

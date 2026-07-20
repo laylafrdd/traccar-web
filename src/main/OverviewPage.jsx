@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Card } from '@mui/material';
+import { Box, Typography, Card, InputBase, Paper, IconButton } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { useSelector, useDispatch } from 'react-redux';
@@ -7,7 +7,6 @@ import MainMap from './MainMap';
 import OverviewStatusCard from './OverviewStatusCard';
 import { devicesActions } from '../store';
 import { map } from '../map/core/MapView';
-import { InputBase, Paper, IconButton } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import PeopleIcon from '@mui/icons-material/People';
 import DashboardIcon from '@mui/icons-material/Dashboard';

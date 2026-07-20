@@ -39,7 +39,7 @@ import useUserAttributes from '../common/attributes/useUserAttributes';
 import { sessionActions } from '../store';
 import useCommonUserAttributes from '../common/attributes/useCommonUserAttributes';
 import { useAdministrator, useRestriction, useManager } from '../common/util/permissions';
-import { useCatch, useEffectAsync } from '../reactHelper';
+import { useCatch, useAsyncTask } from '../reactHelper';
 import useMapStyles from '../map/core/useMapStyles';
 import { map } from '../map/core/MapView';
 import useSettingsStyles from './common/useSettingsStyles';
@@ -329,7 +329,7 @@ const UserPage = () => {
     }
   }, [item?.latitude, item?.longitude]);
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     const response = await fetchOrThrow('/api/server/timezones');
     setTimezones(await response.json());
   }, []);

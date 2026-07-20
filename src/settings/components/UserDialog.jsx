@@ -28,7 +28,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import PersonIcon from '@mui/icons-material/Person';
 import CachedIcon from '@mui/icons-material/Cached';
 import { useTranslation } from '../../common/components/LocalizationProvider';
-import { useCatch, useEffectAsync } from '../../reactHelper';
+import { useCatch, useAsyncTask } from '../../reactHelper';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
 import EditAttributesAccordion from './EditAttributesAccordion';
 import useUserAttributes from '../../common/attributes/useUserAttributes';
@@ -58,7 +58,7 @@ const UserDialog = ({ open, userId, onClose, onSaved }) => {
   const commonUserAttributes = useCommonUserAttributes(t);
   const userAttributes = useUserAttributes(t);
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     if (open) {
       if (userId) {
         const response = await fetchOrThrow(`/api/users/${userId}`);

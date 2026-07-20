@@ -17,14 +17,12 @@ import EditIcon from '@mui/icons-material/Edit';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { useEffectAsync } from '../reactHelper';
-import { useCatch } from '../reactHelper';
+import { useAsyncTask, useCatch } from '../reactHelper';
 import PageLayout from '../common/components/PageLayout';
 import CollectionActions from '../settings/components/CollectionActions';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import TaskDialog from './TaskDialog';
-import { map } from '../map/core/MapView';
-import MapViewComponent from '../map/core/MapView';
+import MapViewComponent, { map } from '../map/core/MapView';
 import MapOverlay from '../map/overlay/MapOverlay';
 import MapGeofence from '../map/MapGeofence';
 import MapTaskWaypoints from '../map/task/MapTaskWaypoints';
@@ -124,7 +122,7 @@ const TasksPage = () => {
     }
   }, [editMode, dialogOpen, dispatch]);
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     setLoading(true);
     try {
       const [tasksResponse, devicesResponse] = await Promise.all([
@@ -354,7 +352,12 @@ const TasksPage = () => {
             {[1, 2, 3].map((i) => (
               <Paper key={i} sx={{ p: 3, borderRadius: 3 }}>
                 <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 2 }}>
-                  <Skeleton variant="rounded" width={48} height={48} sx={{ borderRadius: '12px' }} />
+                  <Skeleton
+                    variant="rounded"
+                    width={48}
+                    height={48}
+                    sx={{ borderRadius: '12px' }}
+                  />
                   <Box sx={{ flex: 1 }}>
                     <Skeleton variant="text" width="40%" height={24} />
                     <Skeleton variant="text" width="25%" height={18} />
@@ -509,7 +512,9 @@ const TasksPage = () => {
                         <Tooltip title="Start Task">
                           <IconButton
                             onClick={() => {
-                              fetchOrThrow(`/api/tasks/${item.id}/start`, { method: 'POST' }).then(() => setTimestamp(Date.now())).catch(console.error);
+                              fetchOrThrow(`/api/tasks/${item.id}/start`, { method: 'POST' })
+                                .then(() => setTimestamp(Date.now()))
+                                .catch(console.error);
                             }}
                             sx={{
                               bgcolor: '#2196f3',
@@ -528,7 +533,9 @@ const TasksPage = () => {
                         <Tooltip title="Complete Task">
                           <IconButton
                             onClick={() => {
-                              fetchOrThrow(`/api/tasks/${item.id}/complete`, { method: 'POST' }).then(() => setTimestamp(Date.now())).catch(console.error);
+                              fetchOrThrow(`/api/tasks/${item.id}/complete`, { method: 'POST' })
+                                .then(() => setTimestamp(Date.now()))
+                                .catch(console.error);
                             }}
                             sx={{
                               bgcolor: '#4caf50',

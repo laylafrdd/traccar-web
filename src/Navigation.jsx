@@ -1,10 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import MainPage from './main/MainPage';
 import App from './App';
 import Loader from './common/components/Loader';
-import { useSelector } from 'react-redux';
 import { useAsyncTask } from './reactHelper';
 import { devicesActions } from './store';
 import { generateLoginToken } from './common/components/NativeInterface';

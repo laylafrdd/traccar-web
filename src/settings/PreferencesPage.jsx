@@ -35,7 +35,7 @@ import usePositionAttributes from '../common/attributes/usePositionAttributes';
 import { prefixString, unprefixString } from '../common/util/stringUtils';
 import useMapStyles from '../map/core/useMapStyles';
 import useMapOverlays from '../map/overlay/useMapOverlays';
-import { useCatch, useEffectAsync } from '../reactHelper';
+import { useCatch, useAsyncTask } from '../reactHelper';
 import { sessionActions } from '../store';
 import { useAdministrator, useRestriction } from '../common/util/permissions';
 import useSettingsStyles from './common/useSettingsStyles';
@@ -261,7 +261,7 @@ const PreferencesPage = () => {
   const positionAttributes = usePositionAttributes(t);
 
   const [notificationTypes, setNotificationTypes] = useState([]);
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     const response = await fetch('/api/notifications/types');
     if (response.ok) {
       setNotificationTypes(await response.json());
