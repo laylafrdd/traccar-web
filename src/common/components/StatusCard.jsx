@@ -344,7 +344,7 @@ const StatusCard = ({
       body: JSON.stringify({ deviceId: position.deviceId, geofenceId: item.id }),
     });
     navigate(`/settings/geofence/${item.id}`);
-  }, [navigate, position]);
+  }, [navigate, position, t]);
 
   if (!device) return null;
 

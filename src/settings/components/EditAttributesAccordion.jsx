@@ -54,9 +54,9 @@ const EditAttributesAccordion = ({
 
   const [addDialogShown, setAddDialogShown] = useState(false);
 
-  const updateAttribute = (key, value, type, subtype) => {
+  const updateAttribute = (key, value, type, dataType) => {
     const updatedAttributes = { ...attributes };
-    switch (subtype) {
+    switch (dataType) {
       case 'speed':
         updatedAttributes[key] = speedToKnots(Number(value), speedUnit);
         break;
@@ -86,10 +86,10 @@ const EditAttributesAccordion = ({
       .trim(); // remove leading spaces
   };
 
-  const getAttributeName = (key, subtype) => {
+  const getAttributeName = (key, dataType) => {
     const definition = definitions[key];
     const name = definition ? definition.name : formatName(key);
-    switch (subtype) {
+    switch (dataType) {
       case 'speed':
         return `${name} (${speedUnitString(speedUnit, t)})`;
       case 'distance':
@@ -111,14 +111,14 @@ const EditAttributesAccordion = ({
     return 'string';
   };
 
-  const getAttributeSubtype = (key) => {
+  const getAttributeDataType = (key) => {
     const definition = definitions[key];
-    return definition && definition.subtype;
+    return definition && definition.dataType;
   };
 
-  const getDisplayValue = (value, subtype) => {
+  const getDisplayValue = (value, dataType) => {
     if (value) {
-      switch (subtype) {
+      switch (dataType) {
         case 'speed':
           return speedFromKnots(value, speedUnit);
         case 'distance':
@@ -147,20 +147,20 @@ const EditAttributesAccordion = ({
       .forEach((key) => {
         const value = attributes[key];
         const type = getAttributeType(value);
-        const subtype = getAttributeSubtype(key);
+        const dataType = getAttributeDataType(key);
         if (type === 'boolean') {
           booleanList.push({
             key,
             value,
             type,
-            subtype,
+            dataType,
           });
         } else {
           otherList.push({
             key,
             value,
             type,
-            subtype,
+            dataType,
           });
         }
       });
@@ -194,7 +194,7 @@ const EditAttributesAccordion = ({
         </Typography>
       </AccordionSummary>
       <AccordionDetails className={classes.details}>
-        {convertToList(attributes).map(({ key, value, type, subtype }) => {
+        {convertToList(attributes).map(({ key, value, type, dataType }) => {
           if (type === 'boolean') {
             return (
               <Grid
@@ -216,7 +216,7 @@ const EditAttributesAccordion = ({
                     <Typography
                       sx={{ fontFamily: 'Poppins', fontSize: '0.85rem', fontWeight: 500 }}
                     >
-                      {getAttributeName(key, subtype)}
+                      {getAttributeName(key, dataType)}
                     </Typography>
                   }
                 />
@@ -246,12 +246,12 @@ const EditAttributesAccordion = ({
                   textTransform: 'uppercase',
                 }}
               >
-                {getAttributeName(key, subtype)}
+                {getAttributeName(key, dataType)}
               </Typography>
               <OutlinedInput
                 type={type === 'number' ? 'number' : 'text'}
-                value={getDisplayValue(value, subtype)}
-                onChange={(e) => updateAttribute(key, e.target.value, type, subtype)}
+                value={getDisplayValue(value, dataType)}
+                onChange={(e) => updateAttribute(key, e.target.value, type, dataType)}
                 autoFocus={focusAttribute === key}
                 sx={{
                   backgroundColor: '#f4f6f5',

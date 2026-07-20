@@ -15,7 +15,8 @@ import ReportFilter from './components/ReportFilter';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import ReportsMenu from './components/ReportsMenu';
-import { useCatch } from '../reactHelper';
+import ResizeHandle from './components/ResizeHandle';
+import { useCatchCallback } from '../reactHelper';
 import MapView from '../map/core/MapView';
 import useReportStyles from './common/useReportStyles';
 import TableShimmer from '../common/components/TableShimmer';
@@ -27,12 +28,13 @@ import MapMarkers from '../map/MapMarkers';
 import MapRouteCoordinates from '../map/MapRouteCoordinates';
 import MapScale from '../map/MapScale';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { deviceEquality } from '../common/util/deviceEquality';
 
 const CombinedReportPage = () => {
   const { classes } = useReportStyles();
   const t = useTranslation();
 
-  const devices = useSelector((state) => state.devices.items);
+  const devices = useSelector((state) => state.devices.items, deviceEquality(['id', 'name']));
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -85,7 +87,7 @@ const CombinedReportPage = () => {
     return [];
   }, [selectedPosition, items, t]);
 
-  const onShow = useCatch(async ({ deviceIds, groupIds, from, to }) => {
+  const onShow = useCatchCallback(async ({ deviceIds, groupIds, from, to }) => {
     const query = new URLSearchParams({ from, to });
     deviceIds.forEach((deviceId) => query.append('deviceId', deviceId));
     groupIds.forEach((groupId) => query.append('groupId', groupId));
@@ -97,35 +99,38 @@ const CombinedReportPage = () => {
     } finally {
       setLoading(false);
     }
-  });
+  }, []);
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportCombined']}>
       <div className={classes.container}>
         {Boolean(items.length) && (
-          <div className={classes.containerMap}>
-            <MapView>
-              <MapGeofence />
-              {items.map((item) => (
-                <MapRouteCoordinates
-                  key={item.deviceId}
-                  name={devices[item.deviceId].name}
-                  coordinates={item.route}
-                  deviceId={item.deviceId}
-                />
-              ))}
-              <MapMarkers markers={markers} />
-              {selectedMarker.length > 0 && (
-                <MapMarkers markers={selectedMarker} showTitles iconSize={1.5} />
-              )}
-            </MapView>
-            <MapScale />
-            <MapCamera
-              latitude={selectedPosition?.latitude}
-              longitude={selectedPosition?.longitude}
-              coordinates={selectedPosition ? null : itemsCoordinates}
-            />
-          </div>
+          <>
+            <div className={classes.containerMap}>
+              <MapView>
+                <MapGeofence />
+                {items.map((item) => (
+                  <MapRouteCoordinates
+                    key={item.deviceId}
+                    name={devices[item.deviceId].name}
+                    coordinates={item.route}
+                    deviceId={item.deviceId}
+                  />
+                ))}
+                <MapMarkers markers={markers} />
+                {selectedMarker.length > 0 && (
+                  <MapMarkers markers={selectedMarker} showTitles iconSize={1.5} />
+                )}
+              </MapView>
+              <MapScale />
+              <MapCamera
+                latitude={selectedPosition?.latitude}
+                longitude={selectedPosition?.longitude}
+                coordinates={selectedPosition ? null : itemsCoordinates}
+              />
+            </div>
+            <ResizeHandle />
+          </>
         )}
         <div className={classes.containerMain}>
           <div className={classes.header}>

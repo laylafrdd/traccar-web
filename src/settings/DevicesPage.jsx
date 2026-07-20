@@ -25,7 +25,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import LinkIcon from '@mui/icons-material/Link';
 import { useTheme } from '@mui/material/styles';
-import { useEffectAsync } from '../reactHelper';
+import { useAsyncTask } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
@@ -99,7 +99,7 @@ const DevicesPage = () => {
     handleDialogClose();
   };
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     setLoading(true);
     try {
       const query = new URLSearchParams({ all: showAll });
@@ -672,7 +672,7 @@ const DevicesPage = () => {
                               itemId={item.id}
                               editPath="/settings/device"
                               endpoint="devices"
-                              setTimestamp={setTimestamp}
+                              onReload={() => setTimestamp(Date.now())}
                               customActions={[actionConnections]}
                               readonly={deviceReadonly}
                               onEdit={handleOpenEdit}
@@ -874,7 +874,7 @@ const DevicesPage = () => {
                           itemId={item.id}
                           editPath="/settings/device"
                           endpoint="devices"
-                          setTimestamp={setTimestamp}
+                          onReload={() => setTimestamp(Date.now())}
                           customActions={[actionConnections]}
                           readonly={deviceReadonly}
                           onEdit={handleOpenEdit}

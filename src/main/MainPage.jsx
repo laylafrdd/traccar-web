@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect } from 'react';
 import { Box, Typography, Button, IconButton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -11,11 +11,12 @@ import { useSelector } from 'react-redux';
 import usePersistedState from '../common/util/usePersistedState';
 import EventsDrawer from './EventsDrawer';
 import useFilter from './useFilter';
-import MainMap from './MainMap';
 import MapStats from './MapStats';
 import DeviceListTable from './DeviceListTable';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import AddDeviceModal from './AddDeviceModal';
+
+const MainMap = lazy(() => import('./MainMap'));
 
 const useStyles = makeStyles()((theme) => ({
   mainContent: {
@@ -245,7 +246,11 @@ const MainPage = () => {
   );
   const [filteredDevices, setFilteredDevices] = useState([]);
   const [keyword, setKeyword] = useState('');
-  const [filter, setFilter] = usePersistedState('filter', { statuses: [], groups: [] });
+  const [filter, setFilter] = usePersistedState('deviceFilter', {
+    statuses: [],
+    groups: [],
+    geofences: [],
+  });
   const [filterSort, setFilterSort] = usePersistedState('filterSort', '');
   const [filterMap, setFilterMap] = usePersistedState('filterMap', false);
   const [deviceListOpen, setDeviceListOpen] = useState(true);
@@ -336,15 +341,17 @@ const MainPage = () => {
         {/* Map Card */}
         <Box className={`${classes.mapCard} ${fullscreen ? classes.mapCardFullscreen : ''}`}>
           <MapStats />
-          <MainMap
-            filteredPositions={
-              filteredPositions.length > 0 ? filteredPositions : Object.values(positions)
-            }
-            selectedPosition={selectedPosition}
-            onEventsClick={onEventsClick}
-            fullscreen={fullscreen}
-            onToggleFullscreen={toggleFullscreen}
-          />
+          <Suspense fallback={null}>
+            <MainMap
+              filteredPositions={
+                filteredPositions.length > 0 ? filteredPositions : Object.values(positions)
+              }
+              selectedPosition={selectedPosition}
+              onEventsClick={onEventsClick}
+              fullscreen={fullscreen}
+              onToggleFullscreen={toggleFullscreen}
+            />
+          </Suspense>
         </Box>
 
         {/* Device List Card: docked below the map in normal mode, floating over the map in fullscreen */}

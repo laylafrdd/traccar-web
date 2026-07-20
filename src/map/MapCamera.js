@@ -1,17 +1,18 @@
 import { useEffect } from 'react';
 import maplibregl from 'maplibre-gl';
 import { map } from './core/MapView';
+import { toMapCoordinates } from './core/mapUtil';
 
 const MapCamera = ({ latitude, longitude, positions, coordinates }) => {
   useEffect(() => {
     if (coordinates || positions) {
-      if (!coordinates) {
-        coordinates = positions.map((item) => [item.longitude, item.latitude]);
-      }
-      if (coordinates.length) {
-        const bounds = coordinates.reduce(
+      const coords = coordinates
+        ? coordinates.map(([longitude, latitude]) => toMapCoordinates(longitude, latitude))
+        : positions.map((item) => toMapCoordinates(item.longitude, item.latitude));
+      if (coords.length) {
+        const bounds = coords.reduce(
           (bounds, item) => bounds.extend(item),
-          new maplibregl.LngLatBounds(coordinates[0], coordinates[0]),
+          new maplibregl.LngLatBounds(coords[0], coords[0]),
         );
         const canvas = map.getCanvas();
         map.fitBounds(bounds, {
@@ -21,7 +22,7 @@ const MapCamera = ({ latitude, longitude, positions, coordinates }) => {
       }
     } else if (latitude && longitude) {
       map.easeTo({
-        center: [longitude, latitude],
+        center: toMapCoordinates(longitude, latitude),
         zoom: Math.max(map.getZoom(), 15),
       });
     }

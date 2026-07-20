@@ -8,7 +8,7 @@ export default makeStyles()((theme) => ({
     flexDirection: 'column',
   },
   containerMap: {
-    flexBasis: '25%',
+    flexBasis: 'var(--report-map-height, 25%)',
     flexShrink: 0,
     padding: theme.spacing(2, 3, 0, 3),
     '& > div': {

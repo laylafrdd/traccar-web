@@ -60,6 +60,7 @@ export default defineConfig(() => ({
   },
   build: {
     outDir: 'build',
+    chunkSizeWarningLimit: 1100,
   },
   plugins: [
     react(),
@@ -71,7 +72,6 @@ export default defineConfig(() => ({
       },
       workbox: {
         navigateFallbackDenylist: [/^\/api/],
-        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,woff,woff2,mp3}'],
       },
       

@@ -3,7 +3,7 @@ import { useTheme } from '@mui/material/styles';
 import { useMediaQuery } from '@mui/material';
 import { map } from './core/MapView';
 import { useAttributePreference } from '../common/util/preferences';
-import { findFonts } from './core/mapUtil';
+import { findFonts, toMapCoordinates } from './core/mapUtil';
 
 const MapMarkers = ({ markers, showTitles, iconSize }) => {
   const id = useId();
@@ -66,7 +66,7 @@ const MapMarkers = ({ markers, showTitles, iconSize }) => {
         map.removeSource(id);
       }
     };
-  }, [showTitles, effectiveScale]);
+  }, [showTitles, effectiveScale, id]);
 
   useEffect(() => {
     map.getSource(id)?.setData({
@@ -75,7 +75,7 @@ const MapMarkers = ({ markers, showTitles, iconSize }) => {
         type: 'Feature',
         geometry: {
           type: 'Point',
-          coordinates: [longitude, latitude],
+          coordinates: toMapCoordinates(longitude, latitude),
         },
         properties: {
           image: image || 'default-neutral',
@@ -83,7 +83,7 @@ const MapMarkers = ({ markers, showTitles, iconSize }) => {
         },
       })),
     });
-  }, [showTitles, markers]);
+  }, [showTitles, markers, id]);
 
   return null;
 };

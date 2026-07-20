@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useTheme } from '@mui/material/styles';
 import { Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { formatNumericHours, formatTime } from '../common/util/formatter';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
@@ -9,11 +10,13 @@ import PageLayout from '../common/components/PageLayout';
 import ReportsMenu from './components/ReportsMenu';
 import ColumnSelect from './components/ColumnSelect';
 import usePersistedState from '../common/util/usePersistedState';
-import { useCatch } from '../reactHelper';
+import { useCatch, useCatchCallback } from '../reactHelper';
 import useReportStyles from './common/useReportStyles';
 import TableShimmer from '../common/components/TableShimmer';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import SelectField from '../common/components/SelectField';
+import exportExcel from '../common/util/exportExcel';
+import { deviceEquality } from '../common/util/deviceEquality';
 
 const columnsArray = [
   ['geofenceId', 'sharedGeofence'],
@@ -26,11 +29,12 @@ const columnsMap = new Map(columnsArray);
 const GeofenceReportPage = () => {
   const { classes } = useReportStyles();
   const t = useTranslation();
+  const theme = useTheme();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const geofenceIds = useMemo(() => searchParams.getAll('geofenceId').map(Number), [searchParams]);
 
-  const devices = useSelector((state) => state.devices.items);
+  const devices = useSelector((state) => state.devices.items, deviceEquality(['id', 'name']));
   const geofences = useSelector((state) => state.geofences.items);
 
   const [columns, setColumns] = usePersistedState('geofenceColumns', [
@@ -41,20 +45,40 @@ const GeofenceReportPage = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const onShow = useCatch(async ({ deviceIds, groupIds, from, to }) => {
-    const query = new URLSearchParams({ from, to });
-    deviceIds.forEach((deviceId) => query.append('deviceId', deviceId));
-    groupIds.forEach((groupId) => query.append('groupId', groupId));
-    geofenceIds.forEach((geofenceId) => query.append('geofenceId', geofenceId));
-    setLoading(true);
-    try {
-      const response = await fetchOrThrow(`/api/reports/geofences?${query.toString()}`, {
-        headers: { Accept: 'application/json' },
+  const onShow = useCatchCallback(
+    async ({ deviceIds, groupIds, from, to }) => {
+      const query = new URLSearchParams({ from, to });
+      deviceIds.forEach((deviceId) => query.append('deviceId', deviceId));
+      groupIds.forEach((groupId) => query.append('groupId', groupId));
+      geofenceIds.forEach((geofenceId) => query.append('geofenceId', geofenceId));
+      setLoading(true);
+      try {
+        const response = await fetchOrThrow(`/api/reports/geofences?${query.toString()}`, {
+          headers: { Accept: 'application/json' },
+        });
+        setItems(await response.json());
+      } finally {
+        setLoading(false);
+      }
+    },
+    [geofenceIds],
+  );
+
+  const onExport = useCatch(async () => {
+    const sheets = new Map();
+    items.forEach((item) => {
+      const deviceName = devices[item.deviceId].name;
+      if (!sheets.has(deviceName)) {
+        sheets.set(deviceName, []);
+      }
+      const row = {};
+      columns.forEach((key) => {
+        const header = t(columnsMap.get(key));
+        row[header] = formatValue(item, key);
       });
-      setItems(await response.json());
-    } finally {
-      setLoading(false);
-    }
+      sheets.get(deviceName).push(row);
+    });
+    await exportExcel(t('sharedGeofences'), 'geofences.xlsx', sheets, theme);
   });
 
   const formatValue = (item, key) => {
@@ -75,7 +99,13 @@ const GeofenceReportPage = () => {
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'sharedGeofences']}>
       <div className={classes.containerMain}>
         <div className={classes.header}>
-          <ReportFilter onShow={onShow} deviceType="multiple" loading={loading}>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            deviceType="multiple"
+            loading={loading}
+            formats={['xlsx']}
+          >
             <div className={classes.filterItem}>
               <Typography
                 sx={{

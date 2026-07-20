@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Select,
   MenuItem,
@@ -9,11 +9,10 @@ import {
   Snackbar,
   IconButton,
   Tooltip,
-  Box,
   InputAdornment,
   Typography,
 } from '@mui/material';
-import ReactCountryFlag from 'react-country-flag';
+import CountryFlag from 'react-country-flag';
 import { makeStyles } from 'tss-react/mui';
 import CloseIcon from '@mui/icons-material/Close';
 import VpnLockIcon from '@mui/icons-material/VpnLock';
@@ -212,6 +211,9 @@ const useStyles = makeStyles()((theme) => ({
   animated: {
     animation: 'fadeIn 0.6s ease-out forwards',
   },
+  flag: {
+    marginRight: theme.spacing(1),
+  },
 }));
 
 const LoginPage = () => {
@@ -287,6 +289,9 @@ const LoginPage = () => {
     navigate('/');
   });
 
+  const handleTokenLoginRef = useRef(handleTokenLogin);
+  handleTokenLoginRef.current = handleTokenLogin;
+
   const handleOpenIdLogin = () => {
     document.location = '/api/session/openid/auth';
   };
@@ -294,7 +299,7 @@ const LoginPage = () => {
   useEffect(() => nativePostMessage('authentication'), []);
 
   useEffect(() => {
-    const listener = (token) => handleTokenLogin(token);
+    const listener = (token) => handleTokenLoginRef.current(token);
     handleLoginTokenListeners.add(listener);
     return () => handleLoginTokenListeners.delete(listener);
   }, []);
@@ -334,9 +339,9 @@ const LoginPage = () => {
             >
               {languageList.map((it) => (
                 <MenuItem key={it.code} value={it.code}>
-                  <Box component="span" sx={{ mr: 1 }}>
-                    <ReactCountryFlag countryCode={it.country} svg />
-                  </Box>
+                  <span className={classes.flag}>
+                    <CountryFlag countryCode={it.country} svg />
+                  </span>
                   {it.name}
                 </MenuItem>
               ))}

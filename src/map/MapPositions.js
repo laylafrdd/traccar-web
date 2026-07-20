@@ -1,11 +1,11 @@
-import { useId, useCallback, useEffect } from 'react';
+import { useId, useCallback, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { map } from './core/MapView';
 import { formatTime, getStatusColor } from '../common/util/formatter';
 import { mapIconKey } from './core/preloadImages';
 import { useAttributePreference } from '../common/util/preferences';
 import { useCatchCallback } from '../reactHelper';
-import { findFonts } from './core/mapUtil';
+import { findFonts, fromMapCoordinates, toMapCoordinates } from './core/mapUtil';
 
 const MapPositions = ({
   positions: propPositions,
@@ -17,6 +17,7 @@ const MapPositions = ({
   selectedDeviceId: propSelectedDeviceId,
   iconScale: propIconScale,
   id: propId,
+  disabled,
 }) => {
   const uniqueId = useId();
   const id = propId || uniqueId;
@@ -37,6 +38,9 @@ const MapPositions = ({
 
   const mapCluster = useAttributePreference('mapCluster', true);
   const directionType = useAttributePreference('mapDirection', 'selected');
+
+  const disabledRef = useRef(disabled);
+  disabledRef.current = disabled;
 
   const createFeature = useCallback(
     (devices, position, selectedPositionId) => {
@@ -76,13 +80,17 @@ const MapPositions = ({
 
   const onMapClickCallback = useCallback(
     (event) => {
-      if (!event.defaultPrevented && onMapClick) onMapClick(event.lngLat.lat, event.lngLat.lng);
+      if (!event.defaultPrevented && onMapClick) {
+        const [longitude, latitude] = fromMapCoordinates(event.lngLat.lng, event.lngLat.lat);
+        onMapClick(latitude, longitude);
+      }
     },
     [onMapClick],
   );
 
   const onMarkerClickCallback = useCallback(
     (event) => {
+      if (disabledRef.current) return;
       event.preventDefault();
       const feature = event.features[0];
       if (onMarkerClick) onMarkerClick(feature.properties.id, feature.properties.deviceId);
@@ -92,6 +100,7 @@ const MapPositions = ({
 
   const onClusterClick = useCatchCallback(
     async (event) => {
+      if (disabledRef.current) return;
       event.preventDefault();
       const features = map.queryRenderedFeatures(event.point, { layers: [clusters] });
       const clusterId = features[0].properties.cluster_id;
@@ -311,7 +320,10 @@ const MapPositions = ({
             .filter((it) => it.latitude !== null && it.longitude !== null)
             .map((position) => ({
               type: 'Feature',
-              geometry: { type: 'Point', coordinates: [position.longitude, position.latitude] },
+              geometry: {
+                type: 'Point',
+                coordinates: toMapCoordinates(position.longitude, position.latitude),
+              },
               properties: createFeature(devices, position, selectedPosition && selectedPosition.id),
             })),
         });

@@ -24,7 +24,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import LoginIcon from '@mui/icons-material/Login';
 import LinkIcon from '@mui/icons-material/Link';
-import { useCatch, useEffectAsync } from '../reactHelper';
+import { useCatch, useAsyncTask } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
@@ -94,7 +94,7 @@ const UsersPage = () => {
     handler: handleOpenConnections,
   };
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     setLoading(true);
     try {
       const response = await fetchOrThrow('/api/users?excludeAttributes=true');
@@ -410,7 +410,7 @@ const UsersPage = () => {
                               itemId={item.id}
                               editPath="/settings/user"
                               endpoint="users"
-                              setTimestamp={setTimestamp}
+                              onReload={() => setTimestamp(Date.now())}
                               onEdit={handleOpenEdit}
                               customActions={
                                 manager ? [actionLogin, actionConnections] : [actionConnections]
@@ -527,7 +527,7 @@ const UsersPage = () => {
                           itemId={item.id}
                           editPath="/settings/user"
                           endpoint="users"
-                          setTimestamp={setTimestamp}
+                          onReload={() => setTimestamp(Date.now())}
                           onEdit={handleOpenEdit}
                           customActions={
                             manager ? [actionLogin, actionConnections] : [actionConnections]

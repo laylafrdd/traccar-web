@@ -15,21 +15,27 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { useEffectAsync } from '../reactHelper';
+import { makeStyles } from 'tss-react/mui';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import AddIcon from '@mui/icons-material/Add';
+import { useAsyncTask } from '../reactHelper';
 import { prefixString } from '../common/util/stringUtils';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
 import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
-import SearchHeader, { filterByKeyword } from './components/SearchHeader';
+import SearchHeader from './components/SearchHeader';
 import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
-import { makeStyles } from 'tss-react/mui';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import AddIcon from '@mui/icons-material/Add';
 import NotificationDialog from './components/NotificationDialog';
+
+// PST custom pages filter loaded items client-side. Upstream's SearchHeader no
+// longer exports filterByKeyword (it now drives server-side keyword search), so
+// keep the original client-side matcher local to this page.
+const filterByKeyword = (keyword) => (item) =>
+  !keyword || JSON.stringify(item).toLowerCase().includes(keyword.toLowerCase());
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -199,7 +205,7 @@ const NotificationsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     setLoading(true);
     try {
       const response = await fetchOrThrow('/api/notifications');
@@ -319,7 +325,7 @@ const NotificationsPage = () => {
                       itemId={item.id}
                       editPath="/settings/notification"
                       endpoint="notifications"
-                      setTimestamp={setTimestamp}
+                      onReload={() => setTimestamp(Date.now())}
                       onEdit={handleEdit}
                     />
                   </Box>
@@ -406,7 +412,7 @@ const NotificationsPage = () => {
                           itemId={item.id}
                           editPath="/settings/notification"
                           endpoint="notifications"
-                          setTimestamp={setTimestamp}
+                          onReload={() => setTimestamp(Date.now())}
                           onEdit={handleEdit}
                         />
                       </TableCell>

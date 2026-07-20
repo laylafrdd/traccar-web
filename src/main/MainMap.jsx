@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,9 +17,10 @@ import MapLiveRoutes from '../map/main/MapLiveRoutes';
 import MapPositions from '../map/MapPositions';
 import MapStatusCard from '../map/main/MapStatusCard';
 import MapOverlay from '../map/overlay/MapOverlay';
-import MapGeocoder from '../map/geocoder/MapGeocoder';
+import MapGeocoder from '../map/control/MapGeocoder';
 import MapScale from '../map/MapScale';
-import MapNotification from '../map/notification/MapNotification';
+import MapRuler from '../map/control/MapRuler';
+import MapNotification from '../map/control/MapNotification';
 import MapTaskWaypoints from '../map/task/MapTaskWaypoints';
 import MapTaskRoutePath from '../map/task/MapTaskRoutePath';
 import useFeatures from '../common/util/useFeatures';
@@ -43,6 +44,7 @@ const MainMap = ({
 
   const editMode = useSelector((state) => state.tasks.editMode);
   const editingWaypoints = useSelector((state) => state.tasks.editingWaypoints);
+  const [rulerActive, setRulerActive] = useState(false);
 
   const onMarkerClick = useCallback(
     (_, deviceId) => {
@@ -89,8 +91,9 @@ const MainMap = ({
           onMarkerClick={onMarkerClick}
           selectedPosition={selectedPosition}
           showStatus
+          disabled={rulerActive}
         />
-        <MapDefaultCamera />
+        <MapDefaultCamera filteredPositions={filteredPositions} />
         <MapSelectedDevice />
         {showStatusCard && <MapStatusCard />}
         <PoiMap />
@@ -100,6 +103,10 @@ const MainMap = ({
             <MapTaskWaypoints waypoints={editingWaypoints} />
           </>
         )}
+        <MapRuler positions={filteredPositions} onActiveChange={setRulerActive} />
+        {!features.disableEvents && (
+          <MapNotification enabled={eventsAvailable} onClick={onEventsClick} />
+        )}
       </MapViewComponent>
       <MapScale />
       <MapCurrentLocation />
@@ -107,9 +114,6 @@ const MainMap = ({
         <MapFullscreen fullscreen={fullscreen} onToggle={onToggleFullscreen} />
       )}
       <MapGeocoder />
-      {!features.disableEvents && (
-        <MapNotification enabled={eventsAvailable} onClick={onEventsClick} />
-      )}
       {desktop && (
         <MapPadding
           start={

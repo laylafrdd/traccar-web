@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { useDispatch } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import { Box } from '@mui/material';
 import { devicesActions } from '../store';
-import { useEffectAsync } from '../reactHelper';
+import { useAsyncTask } from '../reactHelper';
 import DeviceRow from './DeviceRow';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
@@ -40,19 +40,22 @@ const DeviceList = ({ devices }) => {
   const { classes } = useStyles();
   const dispatch = useDispatch();
 
-  const [, setTime] = useState(Date.now());
+  const [, forceUpdate] = useReducer((x) => x + 1, 0);
 
   useEffect(() => {
-    const interval = setInterval(() => setTime(Date.now()), DEVICE_LIST_REFRESH_INTERVAL);
+    const interval = setInterval(forceUpdate, DEVICE_LIST_REFRESH_INTERVAL);
     return () => {
       clearInterval(interval);
     };
   }, []);
 
-  useEffectAsync(async () => {
-    const response = await fetchOrThrow('/api/devices');
-    dispatch(devicesActions.refresh(await response.json()));
-  }, []);
+  useAsyncTask(
+    async ({ signal }) => {
+      const response = await fetchOrThrow('/api/devices', { signal });
+      dispatch(devicesActions.refresh(await response.json()));
+    },
+    [dispatch],
+  );
 
   return (
     <Box className={classes.listContainer}>

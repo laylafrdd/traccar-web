@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector, connect } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Snackbar } from '@mui/material';
 import { devicesActions, sessionActions } from './store';
-import { useCatchCallback, useEffectAsync } from './reactHelper';
+import { useCatchCallback, useAsyncTask } from './reactHelper';
 import { snackBarDurationLongMs } from './common/util/duration';
 import alarm from './resources/alarm.mp3';
 import { eventsActions } from './store/events';
@@ -17,6 +17,15 @@ import fetchOrThrow from './common/util/fetchOrThrow';
 
 const logoutCode = 4000;
 
+let alarmAudio;
+const playAlarm = () => {
+  if (!alarmAudio) {
+    alarmAudio = new Audio(alarm);
+  }
+  alarmAudio.currentTime = 0;
+  alarmAudio.play();
+};
+
 const SocketController = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -28,12 +37,12 @@ const SocketController = () => {
   const reconnectTimeoutRef = useRef();
   const cleanupRef = useRef(false);
 
-  const clearReconnectTimeout = () => {
+  const clearReconnectTimeout = useCallback(() => {
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
       reconnectTimeoutRef.current = null;
     }
-  };
+  }, []);
 
   const [notifications, setNotifications] = useState([]);
 
@@ -54,7 +63,7 @@ const SocketController = () => {
             (e.type === 'alarm' && soundAlarms.includes(e.attributes.alarm)),
         )
       ) {
-        new Audio(alarm).play().catch(() => console.warn('Audio play failed'));
+        playAlarm();
       }
       setNotifications(
         events.map((event) => ({
@@ -67,7 +76,12 @@ const SocketController = () => {
     [features, dispatch, soundEvents, soundAlarms],
   );
 
-  const connectSocket = () => {
+  const handleEventsRef = useRef(handleEvents);
+  handleEventsRef.current = handleEvents;
+
+  const connectSocketRef = useRef();
+
+  const connectSocket = useCallback(() => {
     clearReconnectTimeout();
     if (socketRef.current && socketRef.current.readyState !== WebSocket.CLOSED) {
       socketRef.current.close();
@@ -85,33 +99,30 @@ const SocketController = () => {
         return;
       }
       dispatch(sessionActions.updateSocket(false));
-      if (event.code !== logoutCode) {
-        try {
-          let positionsResponse;
-          const devicesResponse = await fetch('/api/devices');
-          if (devicesResponse.ok) {
-            dispatch(devicesActions.update(await devicesResponse.json()));
-          }
-          if (devicesResponse.status !== 401) {
-            positionsResponse = await fetch('/api/positions');
-            if (positionsResponse.ok) {
-              dispatch(sessionActions.updatePositions(await positionsResponse.json()));
-            }
-            if (positionsResponse?.status === 401) {
-              navigate('/login');
-            }
-          } else {
-            navigate('/login');
-          }
-        } catch (err) {
-          console.debug('Socket reconnect error', err);
+      if (event.code === logoutCode) return;
+      try {
+        const devicesResponse = await fetch('/api/devices');
+        if (socketRef.current !== socket) return;
+        if (devicesResponse.ok) {
+          dispatch(devicesActions.update(await devicesResponse.json()));
         }
-        clearReconnectTimeout();
-        reconnectTimeoutRef.current = setTimeout(() => {
-          reconnectTimeoutRef.current = null;
-          connectSocket();
-        }, 5000);
+        const positionsResponse = await fetch('/api/positions');
+        if (socketRef.current !== socket) return;
+        if (positionsResponse.ok) {
+          dispatch(sessionActions.updatePositions(await positionsResponse.json()));
+        }
+        if (devicesResponse.status === 401 || positionsResponse.status === 401) {
+          navigate('/login');
+        }
+      } catch {
+        // ignore errors
       }
+      if (socketRef.current !== socket) return;
+      clearReconnectTimeout();
+      reconnectTimeoutRef.current = setTimeout(() => {
+        reconnectTimeoutRef.current = null;
+        connectSocketRef.current?.();
+      }, 60000);
     };
 
     socket.onmessage = (event) => {
@@ -129,32 +140,37 @@ const SocketController = () => {
         dispatch(sessionActions.updatePositions(data.positions));
       }
       if (data.events) {
-        handleEvents(data.events);
+        handleEventsRef.current(data.events);
       }
       if (data.logs) {
         dispatch(sessionActions.updateLogs(data.logs));
       }
     };
-  };
+  }, [clearReconnectTimeout, dispatch, navigate]);
+
+  connectSocketRef.current = connectSocket;
 
   useEffect(() => {
     socketRef.current?.send(JSON.stringify({ logs: includeLogs }));
   }, [includeLogs]);
 
-  useEffectAsync(async () => {
-    if (authenticated) {
-      const response = await fetchOrThrow('/api/devices');
-      dispatch(devicesActions.refresh(await response.json()));
-      nativePostMessage('authenticated');
-      connectSocket();
-      return () => {
-        cleanupRef.current = true;
-        clearReconnectTimeout();
-        socketRef.current?.close(logoutCode);
-      };
-    }
-    return null;
-  }, [authenticated]);
+  useAsyncTask(
+    async ({ signal }) => {
+      if (authenticated) {
+        const response = await fetchOrThrow('/api/devices', { signal });
+        dispatch(devicesActions.refresh(await response.json()));
+        nativePostMessage('authenticated');
+        connectSocket();
+        return () => {
+          cleanupRef.current = true;
+          clearReconnectTimeout();
+          socketRef.current?.close(logoutCode);
+        };
+      }
+      return null;
+    },
+    [authenticated, dispatch, clearReconnectTimeout, connectSocket],
+  );
 
   const handleNativeNotification = useCatchCallback(
     async (message) => {
@@ -204,7 +220,7 @@ const SocketController = () => {
       window.removeEventListener('online', reconnectIfNeeded);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [authenticated]);
+  }, [authenticated, connectSocket]);
 
   return (
     <>
@@ -214,11 +230,11 @@ const SocketController = () => {
           open={notification.show}
           message={notification.message}
           autoHideDuration={snackBarDurationLongMs}
-          onClose={() => setNotifications(notifications.filter((e) => e.id !== notification.id))}
+          onClose={() => setNotifications((prev) => prev.filter((e) => e.id !== notification.id))}
         />
       ))}
     </>
   );
 };
 
-export default connect()(SocketController);
+export default SocketController;

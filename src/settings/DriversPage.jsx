@@ -16,7 +16,7 @@ import {
   Pagination,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import { useEffectAsync } from '../reactHelper';
+import { useAsyncTask } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
@@ -56,7 +56,7 @@ const DriversPage = () => {
     setEditDriverId(null);
   };
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     setLoading(true);
     try {
       const response = await fetchOrThrow('/api/drivers');
@@ -240,7 +240,7 @@ const DriversPage = () => {
                               itemId={item.id}
                               editPath="/settings/driver"
                               endpoint="drivers"
-                              setTimestamp={setTimestamp}
+                              onReload={() => setTimestamp(Date.now())}
                               onEdit={handleOpenEdit}
                             />
                           </TableCell>
@@ -316,7 +316,7 @@ const DriversPage = () => {
                           itemId={item.id}
                           editPath="/settings/driver"
                           endpoint="drivers"
-                          setTimestamp={setTimestamp}
+                          onReload={() => setTimestamp(Date.now())}
                           onEdit={handleOpenEdit}
                         />
                       </Box>

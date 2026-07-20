@@ -18,7 +18,7 @@ import {
 import LinkIcon from '@mui/icons-material/Link';
 import PublishIcon from '@mui/icons-material/Publish';
 import SearchIcon from '@mui/icons-material/Search';
-import { useEffectAsync } from '../reactHelper';
+import { useAsyncTask } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
@@ -44,7 +44,7 @@ const GroupsPage = () => {
   const [page, setPage] = useState(1);
   const rowsPerPage = 10;
 
-  useEffectAsync(async () => {
+  useAsyncTask(async () => {
     setLoading(true);
     try {
       const response = await fetchOrThrow('/api/groups');
@@ -247,7 +247,7 @@ const GroupsPage = () => {
                               itemId={item.id}
                               editPath="/settings/group"
                               endpoint="groups"
-                              setTimestamp={setTimestamp}
+                              onReload={() => setTimestamp(Date.now())}
                               customActions={
                                 limitCommands
                                   ? [actionConnections]
@@ -304,7 +304,7 @@ const GroupsPage = () => {
                           itemId={item.id}
                           editPath="/settings/group"
                           endpoint="groups"
-                          setTimestamp={setTimestamp}
+                          onReload={() => setTimestamp(Date.now())}
                           customActions={
                             limitCommands ? [actionConnections] : [actionConnections, actionCommand]
                           }

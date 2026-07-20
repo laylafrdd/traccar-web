@@ -6,7 +6,7 @@ import { makeStyles } from 'tss-react/mui';
 import BottomMenu from './common/components/BottomMenu';
 import SocketController from './SocketController';
 import CachingController from './CachingController';
-import { useCatch, useEffectAsync } from './reactHelper';
+import { useCatch, useAsyncTask } from './reactHelper';
 import { sessionActions } from './store';
 import UpdateController from './UpdateController';
 import MotionController from './main/MotionController';
@@ -85,18 +85,22 @@ const App = () => {
   const currentLayout = state?.layout || (isDataManagementPath ? 'main' : 'settings');
 
   const isSettingsPage = isSettingsPath && currentLayout === 'settings';
-  useEffectAsync(async () => {
-    if (!user) {
-      const response = await fetch('/api/session');
-      if (response.ok) {
-        dispatch(sessionActions.updateUser(await response.json()));
-      } else if (pathname !== '/') {
-        window.sessionStorage.setItem('postLogin', pathname + search);
-        navigate(newServer ? '/register' : '/', { replace: true });
+
+  useAsyncTask(
+    async ({ signal }) => {
+      if (!user) {
+        const response = await fetch('/api/session', { signal });
+        if (response.ok) {
+          dispatch(sessionActions.updateUser(await response.json()));
+        } else if (pathname !== '/') {
+          window.sessionStorage.setItem('postLogin', pathname + search);
+          navigate(newServer ? '/register' : '/', { replace: true });
+        }
       }
-    }
-    return null;
-  }, []);
+      return null;
+    },
+    [user, dispatch, navigate, newServer],
+  );
 
   if (user == null) {
     return pathname === '/' ? (
