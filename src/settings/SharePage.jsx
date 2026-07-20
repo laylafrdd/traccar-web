@@ -49,7 +49,7 @@ const SharePage = () => {
 
   const handleShare = useCatchCallback(async () => {
     const expirationTime = dayjs(expiration).toISOString();
-    const response = await fetchOrThrow('/api/devices/share', {
+    const response = await fetchOrThrow('/api/share/device', {
       method: 'POST',
       body: new URLSearchParams(`deviceId=${selectedDeviceId}&expiration=${expirationTime}`),
     });
