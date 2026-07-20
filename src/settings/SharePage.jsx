@@ -35,7 +35,7 @@ const SharePage = () => {
   const devices = useSelector((state) => state.devices.items);
   const [selectedDeviceId, setSelectedDeviceId] = useState(urlId || '');
 
-  const [expiration, setExpiration] = useState(
+  const [expiration, setExpiration] = useState(() =>
     dayjs().add(1, 'week').locale('en').format('YYYY-MM-DD'),
   );
   const [link, setLink] = useState('');

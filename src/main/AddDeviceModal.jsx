@@ -245,7 +245,7 @@ const AddDeviceModal = ({ open, onClose, onDeviceAdded }) => {
   const commonDeviceAttributes = useCommonDeviceAttributes(t);
   const deviceAttributes = useDeviceAttributes(t);
 
-  const [item, setItem] = useState(emptyItem());
+  const [item, setItem] = useState(() => emptyItem());
   const [saving, setSaving] = useState(false);
   const [showQr, setShowQr] = useState(false);
 

@@ -71,7 +71,7 @@ const MainMap = ({
     return () => {
       map.off('click', handleMapClick);
     };
-  }, [editMode, dispatch, map]);
+  }, [editMode, dispatch]);
 
   return (
     <>

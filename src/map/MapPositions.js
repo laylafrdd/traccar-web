@@ -26,15 +26,12 @@ const MapPositions = ({
 
   const iconScale = propIconScale !== undefined ? propIconScale : 1.0; // Locked to 1.0 for consistency
 
-  const positions =
-    propPositions !== undefined
-      ? propPositions
-      : useSelector((state) => Object.values(state.session.positions || {}));
+  const storePositions = useSelector((state) => Object.values(state.session.positions || {}));
+  const positions = propPositions !== undefined ? propPositions : storePositions;
   const devices = useSelector((state) => state.devices.items);
+  const storeSelectedDeviceId = useSelector((state) => state.devices.selectedId);
   const selectedDeviceId =
-    propSelectedDeviceId !== undefined
-      ? propSelectedDeviceId
-      : useSelector((state) => state.devices.selectedId);
+    propSelectedDeviceId !== undefined ? propSelectedDeviceId : storeSelectedDeviceId;
 
   const mapCluster = useAttributePreference('mapCluster', true);
   const directionType = useAttributePreference('mapDirection', 'selected');

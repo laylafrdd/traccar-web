@@ -300,8 +300,10 @@ const UserPage = () => {
     if (item && item.latitude && item.longitude) {
       const lat = item.latitude;
       const lon = item.longitude;
+      const controller = new AbortController();
       fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
+        { signal: controller.signal },
       )
         .then((res) => res.json())
         .then((data) => {
@@ -323,10 +325,18 @@ const UserPage = () => {
             setShortAddress(`${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`);
           }
         })
-        .catch(() => setShortAddress(`${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`));
-    } else {
-      setShortAddress('Unknown Location');
+        .catch((error) => {
+          if (error.name !== 'AbortError') {
+            setShortAddress(`${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`);
+          }
+        });
+      return () => controller.abort();
     }
+    setShortAddress('Unknown Location');
+    return undefined;
+    // item is intentionally excluded: this effect must only re-run when the
+    // coordinates change, not on every unrelated item field mutation.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [item?.latitude, item?.longitude]);
 
   useAsyncTask(async () => {
@@ -402,6 +412,24 @@ const UserPage = () => {
     item.email &&
     (item.id || item.password || openIdForced) &&
     (admin || !totpForce || item.totpKey);
+
+  const renderMapPreview = () => {
+    const lat = item.latitude || -6.208;
+    const lng = item.longitude || 106.845;
+    const z = item.zoom || 10;
+    const delta = 360 / Math.pow(2, z);
+    return (
+      <iframe
+        title="Map Preview"
+        width="100%"
+        height="100%"
+        frameBorder="0"
+        scrolling="no"
+        style={{ border: 'none', position: 'absolute', top: 0, left: 0 }}
+        src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - delta}%2C${lat - delta * 0.6}%2C${lng + delta}%2C${lat + delta * 0.6}&layer=mapnik&marker=${lat}%2C${lng}`}
+      />
+    );
+  };
 
   return (
     <EditItemView
@@ -823,23 +851,7 @@ const UserPage = () => {
                         backgroundColor: '#f2f5f4',
                       }}
                     >
-                      {(() => {
-                        const lat = item.latitude || -6.208;
-                        const lng = item.longitude || 106.845;
-                        const z = item.zoom || 10;
-                        const delta = 360 / Math.pow(2, z);
-                        return (
-                          <iframe
-                            title="Map Preview"
-                            width="100%"
-                            height="100%"
-                            frameBorder="0"
-                            scrolling="no"
-                            style={{ border: 'none', position: 'absolute', top: 0, left: 0 }}
-                            src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - delta}%2C${lat - delta * 0.6}%2C${lng + delta}%2C${lat + delta * 0.6}&layer=mapnik&marker=${lat}%2C${lng}`}
-                          />
-                        );
-                      })()}
+                      {renderMapPreview()}
                     </Box>
 
                     {/* Current Location Overlay Indicator (Static Info Box) */}

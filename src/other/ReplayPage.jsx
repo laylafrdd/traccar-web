@@ -488,10 +488,10 @@ const ReplayPage = () => {
 
   /* Local filter state */
   const [period, setPeriod] = useState('today');
-  const [customFrom, setCustomFrom] = useState(
+  const [customFrom, setCustomFrom] = useState(() =>
     dayjs().subtract(1, 'hour').locale('en').format('YYYY-MM-DDTHH:mm'),
   );
-  const [customTo, setCustomTo] = useState(dayjs().locale('en').format('YYYY-MM-DDTHH:mm'));
+  const [customTo, setCustomTo] = useState(() => dayjs().locale('en').format('YYYY-MM-DDTHH:mm'));
 
   const from = searchParams.get('from');
   const to = searchParams.get('to');

@@ -67,7 +67,7 @@ const UserDialog = ({ open, userId, onClose, onSaved }) => {
         setItem(admin ? { deviceLimit: -1, attributes: {} } : { attributes: {} });
       }
     }
-  }, [open, userId]);
+  }, [open, userId, admin]);
 
   const handleSave = useCatch(async () => {
     const url = userId ? `/api/users/${userId}` : '/api/users';

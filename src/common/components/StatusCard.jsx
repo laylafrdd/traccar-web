@@ -307,6 +307,7 @@ const StatusCard = ({
   const dispatch = useDispatch();
   const t = useTranslation();
   const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
 
   const readonly = useRestriction('readonly');
   const deviceReadonly = useDeviceReadonly();
@@ -670,7 +671,7 @@ const StatusCard = ({
         <div className={classes.root}>
           <Rnd
             default={{ x: 0, y: 0, width: '100%', height: 'auto' }}
-            disableDragging={!useMediaQuery(theme.breakpoints.up('md'))}
+            disableDragging={!isDesktop}
             enableResizing={false}
             dragHandleClassName="draggable-header"
             cancel=".MuiIconButton-root"

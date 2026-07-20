@@ -11,12 +11,12 @@ const AddressValue = ({ latitude, longitude, originalAddress, updateWhenEmpty = 
   const coordinateFormat = usePreference('coordinateFormat');
 
   const [address, setAddress] = useState(originalAddress);
-  const lastCoords = useRef({ lat: latitude, lon: longitude });
+  const lastCoordsRef = useRef({ lat: latitude, lon: longitude });
 
   useEffect(() => {
     // Only reset address if coordinates changed significantly or originalAddress changed to a real address
-    const distanceLat = Math.abs(lastCoords.current.lat - latitude);
-    const distanceLon = Math.abs(lastCoords.current.lon - longitude);
+    const distanceLat = Math.abs(lastCoordsRef.current.lat - latitude);
+    const distanceLon = Math.abs(lastCoordsRef.current.lon - longitude);
 
     if (
       distanceLat > 0.0001 ||
@@ -24,17 +24,20 @@ const AddressValue = ({ latitude, longitude, originalAddress, updateWhenEmpty = 
       (originalAddress && originalAddress !== address)
     ) {
       setAddress(originalAddress);
-      lastCoords.current = { lat: latitude, lon: longitude };
+      lastCoordsRef.current = { lat: latitude, lon: longitude };
     }
+    // address is intentionally excluded: including it would overwrite a freshly geocoded address
+    // back to originalAddress; this effect should react only to coordinate/originalAddress changes.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [latitude, longitude, originalAddress]);
 
-  const fetching = useRef(false);
-  const lastGeocodeCoords = useRef({ lat: null, lon: null });
+  const fetchingRef = useRef(false);
+  const lastGeocodeCoordsRef = useRef({ lat: null, lon: null });
 
   const showAddress = useCatch(async (event) => {
     if (event) event.preventDefault();
-    if (fetching.current) return;
-    fetching.current = true;
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     try {
       const query = new URLSearchParams({ latitude, longitude });
       let result = null;
@@ -50,12 +53,12 @@ const AddressValue = ({ latitude, longitude, originalAddress, updateWhenEmpty = 
       }
       if (result) {
         setAddress(result);
-        lastGeocodeCoords.current = { lat: latitude, lon: longitude };
+        lastGeocodeCoordsRef.current = { lat: latitude, lon: longitude };
       }
     } catch {
       console.error('Geocoding error');
     } finally {
-      fetching.current = false;
+      fetchingRef.current = false;
     }
   });
 
@@ -72,13 +75,16 @@ const AddressValue = ({ latitude, longitude, originalAddress, updateWhenEmpty = 
     };
 
     const significantMovement =
-      lastGeocodeCoords.current.lat === null ||
-      Math.abs(lastGeocodeCoords.current.lat - latitude) > 0.0001 ||
-      Math.abs(lastGeocodeCoords.current.lon - longitude) > 0.0001;
+      lastGeocodeCoordsRef.current.lat === null ||
+      Math.abs(lastGeocodeCoordsRef.current.lat - latitude) > 0.0001 ||
+      Math.abs(lastGeocodeCoordsRef.current.lon - longitude) > 0.0001;
 
     if (updateWhenEmpty && (!address || isCoordinate(address)) && significantMovement) {
       showAddress();
     }
+    // showAddress is recreated each render (useCatch); adding it would re-run the geocode effect
+    // on every render. It is stable in behavior for the inputs already listed.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [latitude, longitude, updateWhenEmpty, addressEnabled, address]);
 
   if (address && !/^[+-]?\d+\.\d+°?,\s*[+-]?\d+\.\d+°?$/.test(address)) {

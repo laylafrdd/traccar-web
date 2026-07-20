@@ -71,6 +71,9 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
       }
       setEditMode(false);
     }
+    // devices is re-derived (Object.values + sort) into a new array each render; adding it would
+    // refetch the task on every render while open. It is only read to pick a default deviceId.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [open, taskId, pendingItem]);
 
   useEffect(() => {

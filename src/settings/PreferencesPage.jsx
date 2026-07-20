@@ -436,6 +436,7 @@ const PreferencesPage = () => {
                       renderTags={(value, getTagProps) =>
                         value.map((option, index) => (
                           <Chip
+                            key={option}
                             {...getTagProps({ index })}
                             className={classes.chip}
                             label={positionAttributes[option]?.name || option}
@@ -633,6 +634,7 @@ const PreferencesPage = () => {
                       renderTags={(value, getTagProps) =>
                         value.map((option, index) => (
                           <Chip
+                            key={option.type}
                             {...getTagProps({ index })}
                             className={classes.chip}
                             label={t(prefixString('event', option.type))}
@@ -668,6 +670,7 @@ const PreferencesPage = () => {
                       renderTags={(value, getTagProps) =>
                         value.map((option, index) => (
                           <Chip
+                            key={option.key}
                             {...getTagProps({ index })}
                             className={classes.chip}
                             label={option.name}

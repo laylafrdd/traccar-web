@@ -260,7 +260,7 @@ const OverviewPage = () => {
   }, [dispatch]);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const hasFittedMap = useRef(false);
+  const hasFittedMapRef = useRef(false);
 
   const handleSearch = async (e) => {
     e?.preventDefault();
@@ -294,7 +294,7 @@ const OverviewPage = () => {
 
   // Auto-fit map to show all devices on first load
   useEffect(() => {
-    if (hasFittedMap.current) return;
+    if (hasFittedMapRef.current) return;
     const positionList = Object.values(positions || {});
     if (positionList.length === 0) return;
 
@@ -317,7 +317,7 @@ const OverviewPage = () => {
           { padding: { top: 80, bottom: 80, left: 60, right: 60 }, maxZoom: 14, duration: 1000 },
         );
       }
-      hasFittedMap.current = true;
+      hasFittedMapRef.current = true;
     };
 
     // Poll until map object is created AND fully loaded
@@ -347,7 +347,7 @@ const OverviewPage = () => {
   const [usersCount, setUsersCount] = useState(0);
   const totalVehicles = Object.keys(devices || {}).length;
   const totalGpsDevices = Object.keys(positions || {}).length;
-  let uniqueCategories = 0;
+  let uniqueCategories;
   try {
     uniqueCategories = new Set(Object.values(devices || {}).map((d) => d.category || 'unknown'))
       .size;

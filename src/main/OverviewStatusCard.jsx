@@ -182,7 +182,7 @@ const StatusCard = ({ deviceId, position, onClose, showAsPopup = false }) => {
     } else if (popupRef.current) {
       popupRef.current.remove();
     }
-  }, [showAsPopup, position]);
+  }, [showAsPopup, position, popupNode]);
 
   useEffect(() => {
     return () => {

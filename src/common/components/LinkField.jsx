@@ -78,6 +78,9 @@ const LinkField = ({
         setLinked(value);
       }
     },
+    // keyGetter is a prop function (default recreated each render); it is read only inside this
+    // event callback so staleness is harmless, and adding it would churn the callback identity.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
     [linked, baseId, keyBase, keyLink],
   );
 

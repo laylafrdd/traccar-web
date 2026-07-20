@@ -269,13 +269,21 @@ const NotificationDialog = ({ open, itemId, onClose, onSaved }) => {
   useEffect(() => {
     if (open) {
       if (itemId) {
-        fetch(`/api/notifications/${itemId}`)
+        const controller = new AbortController();
+        fetch(`/api/notifications/${itemId}`, { signal: controller.signal })
           .then((response) => response.json())
-          .then((data) => setItem(data));
-      } else {
-        setItem({ always: true, notificators: '' });
+          .then((data) => setItem(data))
+          .catch((error) => {
+            if (error.name === 'AbortError') {
+              return;
+            }
+            throw error;
+          });
+        return () => controller.abort();
       }
+      setItem({ always: true, notificators: '' });
     }
+    return undefined;
   }, [open, itemId]);
 
   const handleSave = useCatch(async () => {

@@ -65,7 +65,7 @@ const DevicesPage = () => {
   const coordinateFormat = usePreference('coordinateFormat');
   const positions = useSelector((state) => state.session.positions);
 
-  const [timestamp, setTimestamp] = useState(Date.now());
+  const [timestamp, setTimestamp] = useState(() => Date.now());
   const [items, setItems] = useState([]);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -108,6 +108,8 @@ const DevicesPage = () => {
     } finally {
       setLoading(false);
     }
+    // timestamp is a deliberate force-refresh trigger set after create/edit/delete
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [timestamp, showAll]);
 
   const filteredItems = useMemo(() => {

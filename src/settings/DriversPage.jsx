@@ -30,7 +30,7 @@ const DriversPage = () => {
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const t = useTranslation();
 
-  const [timestamp, setTimestamp] = useState(Date.now());
+  const [timestamp, setTimestamp] = useState(() => Date.now());
   const [items, setItems] = useState([]);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -64,6 +64,8 @@ const DriversPage = () => {
     } finally {
       setLoading(false);
     }
+    // timestamp is a deliberate force-refresh trigger set after create/edit/delete
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [timestamp]);
 
   const filteredItems = useMemo(() => {

@@ -17,7 +17,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { useAsyncTask, useCatch } from '../reactHelper';
+import { useAsyncTask } from '../reactHelper';
 import PageLayout from '../common/components/PageLayout';
 import CollectionActions from '../settings/components/CollectionActions';
 import fetchOrThrow from '../common/util/fetchOrThrow';
@@ -40,7 +40,7 @@ const statusConfig = {
 const TasksPage = () => {
   const dispatch = useDispatch();
 
-  const [timestamp, setTimestamp] = useState(Date.now());
+  const [timestamp, setTimestamp] = useState(() => Date.now());
   const [items, setItems] = useState([]);
   const [devices, setDevices] = useState([]);
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -113,7 +113,7 @@ const TasksPage = () => {
       map.off('click', handleMapClick);
       map.getCanvas().style.cursor = '';
     };
-  }, [editMode, dispatch, map]);
+  }, [editMode, dispatch]);
 
   useEffect(() => {
     if (!editMode && dialogOpen === false) {
@@ -136,6 +136,8 @@ const TasksPage = () => {
     } finally {
       setLoading(false);
     }
+    // timestamp is a deliberate force-refresh trigger
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [timestamp]);
 
   const getDeviceName = (deviceId) => {
@@ -158,6 +160,8 @@ const TasksPage = () => {
         item.name?.toLowerCase().includes(searchKeyword.toLowerCase()) ||
         getDeviceName(item.deviceId)?.toLowerCase().includes(searchKeyword.toLowerCase()),
     );
+    // getDeviceName is recreated each render; devices (its only dependency) is already listed
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [items, searchKeyword, devices]);
 
   return (

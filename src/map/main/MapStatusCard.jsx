@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import maplibregl from 'maplibre-gl';
@@ -16,7 +16,7 @@ const MapStatusCard = () => {
   const positions = useSelector((state) => state.session.positions);
   const selectedPosition = positions[selectedDeviceId];
 
-  const containerRef = useRef(document.createElement('div'));
+  const [container] = useState(() => document.createElement('div'));
   const popupRef = useRef(null);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ const MapStatusCard = () => {
         selectedPosition.longitude !== null
       ) {
         popupRef.current.setLngLat([selectedPosition.longitude, selectedPosition.latitude]);
-        popupRef.current.setDOMContent(containerRef.current);
+        popupRef.current.setDOMContent(container);
         popupRef.current.on('close', () => dispatch(devicesActions.selectId(null)));
         popupRef.current.addTo(map);
       }
@@ -58,7 +58,7 @@ const MapStatusCard = () => {
         popupRef.current.remove();
       }
     };
-  }, [selectedDeviceId, selectedPosition, desktop]);
+  }, [selectedDeviceId, selectedPosition, desktop, dispatch, container]);
 
   // Update position if device moves
   useEffect(() => {
@@ -71,6 +71,7 @@ const MapStatusCard = () => {
     ) {
       popupRef.current.setLngLat([selectedPosition.longitude, selectedPosition.latitude]);
     }
+    // eslint-disable-next-line @eslint-react/exhaustive-deps -- deliberately re-run only on coordinate/desktop changes, not on every selectedPosition object identity change
   }, [selectedPosition?.latitude, selectedPosition?.longitude, desktop]);
 
   if (
@@ -91,7 +92,7 @@ const MapStatusCard = () => {
     />
   );
 
-  return desktop ? createPortal(card, containerRef.current) : card;
+  return desktop ? createPortal(card, container) : card;
 };
 
 export default MapStatusCard;

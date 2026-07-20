@@ -99,6 +99,9 @@ const App = () => {
       }
       return null;
     },
+    // pathname/search are read only to compute the post-login redirect target when there is no
+    // session; adding them would re-run the session check on every navigation and change behavior.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
     [user, dispatch, navigate, newServer],
   );
 
