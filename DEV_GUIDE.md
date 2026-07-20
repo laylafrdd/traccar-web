@@ -83,7 +83,8 @@ npm run lint                              # eslint --max-warnings 0 — catches 
 - `git diff --name-only --diff-filter=U` lists conflicts. They cluster in the **reskinned files** (§1-B).
 - For each: **adopt upstream's structural/library change as the base, re-apply PST's visual/behavioral intent on top.** When both sides rewrote the same component, keep PST's product behavior but express it with upstream's new APIs.
 - Delete/modify conflicts (upstream deleted a file we edited) usually mean upstream **migrated** that control — check whether anything still imports our version; if not, drop ours and adopt upstream's replacement.
-- Dependency conflicts (`package.json`): take **upstream's** versions (the migrated code expects them). Remove any obsolete PST `overrides`. Then let `npm install` rebuild the lockfile — don't hand-merge `package-lock.json`.
+- Dependency conflicts (`package.json`): take **upstream's** versions (the migrated code expects them). Then let `npm install` rebuild the lockfile — don't hand-merge `package-lock.json`.
+- ⚠️ **Do NOT assume `overrides` are obsolete.** The `overrides` block carries deliberate, required pins. In particular **`"stylis": "4.2.0"` is REQUIRED**: `AppThemeProvider.jsx` imports `{ prefixer }` from the top-level `stylis` package and passes it to `@emotion/cache`, whose *internal* serialize is `stylis` 4.2.0. If top-level stylis floats to 4.4.0, the prefixer middleware ABI mismatches emotion's 4.2.0 pipeline and the app **crashes on login** (`Cannot read properties of undefined (reading 'push')` in stylis, inside `<MainPage>`). Keep the `stylis` dep and override pinned to `4.2.0` through every upstream merge, even though upstream's own `package.json` says `^4.4.0`. This class of bug builds + lints clean and only appears at runtime — see the runtime-repro note in §4.
 
 ### ⚠️ The critical lesson: a clean merge is NOT a working merge — and neither is a clean build
 Three layers of breakage, each caught by a different gate. All three happened on the last upgrade:
@@ -101,6 +102,8 @@ Three layers of breakage, each caught by a different gate. All three happened on
 ---
 
 ## 4. PST-QA punch list (verify after every upstream merge)
+
+**Always do a real runtime smoke test after a merge — build + lint passing is not enough.** Serve the built app against a running server, log in, and load the dashboard. Several post-merge bugs (a dropped import, the stylis ABI crash) build and lint clean and only surface at runtime. A quick headless check works: run the server, `npm run build`, point the server's `web.path` at `build/`, then drive a headless browser (or just open it) — log in and confirm `<MainPage>` renders without a console `pageerror`.
 
 These build/lint clean but encode product decisions that can silently drift:
 - **`settings/SharePage.jsx`** — PST posts to `/api/devices/share`; upstream v6.14.5 uses `/api/share/${type}`. **Must match the running server version.** If the server fork is on current upstream, this needs `/api/share/device`.
