@@ -81,7 +81,7 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
     return loading;
   };
   const disabled = evaluateDisabled();
-  const loaded = from && to && !loading;
+  const loaded = from && to;
 
   const evaluateOptions = () => {
     const result = {
@@ -153,13 +153,7 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
       case 'gpx':
       case 'kml':
       case 'kmz':
-        onExport({
-          deviceIds: deviceIds.filter((it) => it !== 'all'),
-          groupIds,
-          from,
-          to,
-          format: type,
-        });
+        setSelectedOption(type);
         break;
       case 'print':
         window.print();
@@ -172,6 +166,19 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
 
   const onClick = (type) => {
     switch (type) {
+      case 'xlsx':
+      case 'csv':
+      case 'gpx':
+      case 'kml':
+      case 'kmz':
+        onExport({
+          deviceIds: deviceIds.filter((it) => it !== 'all'),
+          groupIds,
+          from,
+          to,
+          format: type,
+        });
+        break;
       case 'schedule':
         onSchedule(
           deviceIds.filter((it) => it !== 'all'),

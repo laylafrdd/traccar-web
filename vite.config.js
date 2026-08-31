@@ -9,13 +9,13 @@ export default defineConfig(() => ({
   //   port: 3000,
   //   proxy: {
   //     '/api/socket': {
-  //       target: 'wss://gpstrack.smartdev.click',
+  //       target: 'wss://autotrack.puragroup.com',
   //       ws: true,
   //       changeOrigin: true,
   //       secure: true,
   //     },
   //     '/api': {
-  //       target: 'https://gpstrack.smartdev.click',
+  //       target: 'https://autotrack.puragroup.com',
   //       changeOrigin: true,
   //       secure: false,
   //       headers: {
@@ -29,13 +29,13 @@ export default defineConfig(() => ({
     port: 3000,
     proxy: {
       '/api/socket': {
-        target: 'ws://localhost:5000',
+        target: 'ws://192.168.0.140:5000',
         ws: true,
         changeOrigin: true,
         secure: true,
       },
       '/api' : {
-        target: 'http://localhost:5000',
+        target: 'http://192.168.0.140:5000',
         changeOrigin: true,
         secure: false,
         headers: {

@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   IconButton,
   Table,
@@ -9,6 +10,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
@@ -31,18 +33,41 @@ import MapGeofence from '../map/MapGeofence';
 import scheduleReport from './common/scheduleReport';
 import MapScale from '../map/MapScale';
 import { useRestriction } from '../common/util/permissions';
+import { useAttributePreference, usePreference } from '../common/util/preferences';
 import CollectionActions from '../settings/components/CollectionActions';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import exportExcel from '../common/util/exportExcel';
+import formatPositionValue from '../common/util/formatPositionValue';
+import { deviceEquality } from '../common/util/deviceEquality';
 import SelectField from '../common/components/SelectField';
 
 const PositionsReportPage = () => {
   const navigate = useNavigate();
   const { classes } = useReportStyles();
   const t = useTranslation();
+  const theme = useTheme();
+
+  const devices = useSelector((state) => state.devices.items, deviceEquality(['id', 'name']));
+
+  const distanceUnit = useAttributePreference('distanceUnit');
+  const altitudeUnit = useAttributePreference('altitudeUnit');
+  const speedUnit = useAttributePreference('speedUnit');
+  const volumeUnit = useAttributePreference('volumeUnit');
+  const coordinateFormat = usePreference('coordinateFormat');
 
   const [searchParams, setSearchParams] = useSearchParams();
 
   const positionAttributes = usePositionAttributes(t);
+
+  const formatOptions = {
+    t,
+    positionAttributes,
+    distanceUnit,
+    altitudeUnit,
+    speedUnit,
+    volumeUnit,
+    coordinateFormat,
+  };
 
   const readonly = useRestriction('readonly');
 
@@ -110,12 +135,29 @@ const PositionsReportPage = () => {
   );
 
   const onExport = useCatch(async ({ deviceIds, from, to, format }) => {
-    const query = new URLSearchParams({ from, to });
-    if (geofenceId) {
-      query.append('geofenceId', geofenceId);
+    if (format === 'xlsx') {
+      const sheets = new Map();
+      items.forEach((item) => {
+        const deviceName = devices[item.deviceId]?.name || String(item.deviceId);
+        if (!sheets.has(deviceName)) {
+          sheets.set(deviceName, []);
+        }
+        const row = {};
+        columns.forEach((key) => {
+          const header = positionAttributes[key]?.name || key;
+          row[header] = formatPositionValue(item, key, formatOptions);
+        });
+        sheets.get(deviceName).push(row);
+      });
+      await exportExcel(t('reportPositions'), 'positions.xlsx', sheets, theme);
+    } else {
+      const query = new URLSearchParams({ from, to });
+      if (geofenceId) {
+        query.append('geofenceId', geofenceId);
+      }
+      deviceIds.forEach((deviceId) => query.append('deviceId', deviceId));
+      window.location.assign(`/api/positions/${format}?${query.toString()}`);
     }
-    deviceIds.forEach((deviceId) => query.append('deviceId', deviceId));
-    window.location.assign(`/api/positions/${format}?${query.toString()}`);
   });
 
   const onSchedule = useCatch(async (deviceIds, groupIds, report) => {
@@ -157,7 +199,7 @@ const PositionsReportPage = () => {
               onSchedule={onSchedule}
               deviceType="single"
               loading={loading}
-              formats={['csv', 'gpx', 'kml', 'kmz']}
+              formats={['xlsx', 'csv', 'gpx', 'kml', 'kmz']}
             >
               <div className={classes.filterItem}>
                 <Typography
