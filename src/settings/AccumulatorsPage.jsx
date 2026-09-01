@@ -51,6 +51,19 @@ const AccumulatorsPage = () => {
     navigate(-1);
   });
 
+  const handleReset = useCatch(async () => {
+    if (!window.confirm(t('sharedResetDistanceConfirm'))) {
+      return;
+    }
+    const resetItem = { ...item, totalDistance: 0 };
+    await fetchOrThrow(`/api/devices/${deviceId}/accumulators`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(resetItem),
+    });
+    navigate(-1);
+  });
+
   return (
     <PageLayout menu={<SettingsMenu />} breadcrumbs={['sharedDeviceAccumulators']}>
       {item && (
@@ -84,6 +97,9 @@ const AccumulatorsPage = () => {
           <div className={classes.buttons}>
             <Button type="button" color="primary" variant="outlined" onClick={() => navigate(-1)}>
               {t('sharedCancel')}
+            </Button>
+            <Button type="button" color="secondary" variant="outlined" onClick={handleReset}>
+              {t('sharedResetDistance')}
             </Button>
             <Button type="button" color="primary" variant="contained" onClick={handleSave}>
               {t('sharedSave')}
