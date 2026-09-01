@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hasValidCoordinates, isUsableMapPosition } from './coordinates.js';
+import { hasValidBounds, hasValidCoordinates, isUsableMapPosition } from './coordinates.js';
 
 test('accepts finite coordinates within geographic bounds, including zero', () => {
   assert.equal(hasValidCoordinates({ latitude: 0, longitude: 0 }), true);
@@ -24,4 +24,18 @@ test('retains the automatic-camera sentinel only in usable map positions', () =>
 test('does not treat a single zero coordinate as missing', () => {
   assert.equal(hasValidCoordinates({ latitude: -6.2, longitude: 0 }), true);
   assert.equal(isUsableMapPosition({ latitude: -6.2, longitude: 0 }), true);
+});
+
+test('accepts finite geographic bounds in west, south, east, north order', () => {
+  assert.equal(hasValidBounds([106, -6, 107, -5]), true);
+});
+
+test('rejects malformed, non-finite, out-of-range, and reversed bounds', () => {
+  assert.equal(hasValidBounds([106, -6, 107]), false);
+  assert.equal(hasValidBounds(['106', -6, 107, -5]), false);
+  assert.equal(hasValidBounds([106, null, 107, -5]), false);
+  assert.equal(hasValidBounds([106, -6, Number.NaN, -5]), false);
+  assert.equal(hasValidBounds([106, -6, 181, -5]), false);
+  assert.equal(hasValidBounds([107, -6, 106, -5]), false);
+  assert.equal(hasValidBounds([106, -5, 107, -6]), false);
 });
