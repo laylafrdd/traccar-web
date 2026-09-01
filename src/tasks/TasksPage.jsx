@@ -16,6 +16,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useAsyncTask } from '../reactHelper';
 import PageLayout from '../common/components/PageLayout';
@@ -52,6 +53,11 @@ const TasksPage = () => {
 
   const editingWaypoints = useSelector((state) => state.tasks.editingWaypoints);
   const editMode = useSelector((state) => state.tasks.editMode);
+  const synchronizedItems = useSelector((state) => Object.values(state.tasks.items));
+
+  useEffect(() => {
+    setItems(synchronizedItems);
+  }, [synchronizedItems]);
 
   const handleOpenAdd = () => {
     setEditTaskId(null);
@@ -131,6 +137,7 @@ const TasksPage = () => {
       ]);
       const tasksData = await tasksResponse.json();
       const devicesData = await devicesResponse.json();
+      dispatch(tasksActions.refresh(tasksData));
       setItems(tasksData);
       setDevices(devicesData);
     } finally {
@@ -151,6 +158,16 @@ const TasksPage = () => {
       return waypoints.length;
     } catch {
       return 0;
+    }
+  };
+
+  const getWaypointProgress = (task) => {
+    const total = getWaypointCount(task);
+    try {
+      const statuses = task.waypointStatus ? JSON.parse(task.waypointStatus) : [];
+      return `${statuses.filter((status) => status?.reached === true).length} / ${total} waypoint tercapai`;
+    } catch {
+      return `0 / ${total} waypoint tercapai`;
     }
   };
 
@@ -507,6 +524,9 @@ const TasksPage = () => {
                         <Typography sx={{ fontSize: '0.85rem', color: '#666' }}>
                           Radius: {item.reachRadius || 100}m
                         </Typography>
+                        <Typography sx={{ fontSize: '0.85rem', color: '#0F4F48', fontWeight: 600 }}>
+                          {getWaypointProgress(item)}
+                        </Typography>
                       </Box>
                     </Box>
 
@@ -554,6 +574,27 @@ const TasksPage = () => {
                           </IconButton>
                         </Tooltip>
                       )}
+                      {(item.status === 'PENDING' || item.status === 'IN_PROGRESS') && (
+                        <Tooltip title="Cancel Task">
+                          <IconButton
+                            onClick={() => {
+                              fetchOrThrow(`/api/tasks/${item.id}/cancel`, { method: 'POST' })
+                                .then(() => setTimestamp(Date.now()))
+                                .catch(console.error);
+                            }}
+                            sx={{
+                              bgcolor: '#9e9e9e',
+                              color: 'white',
+                              '&:hover': { bgcolor: '#757575' },
+                              borderRadius: '10px',
+                              width: 40,
+                              height: 40,
+                            }}
+                          >
+                            <CancelIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                       <Tooltip title="Edit">
                         <IconButton
                           onClick={() => handleOpenEdit(item.id)}
@@ -573,7 +614,7 @@ const TasksPage = () => {
                         itemId={item.id}
                         editPath="/tasks"
                         endpoint="tasks"
-                        setTimestamp={setTimestamp}
+                        onReload={() => setTimestamp(Date.now())}
                         onEdit={handleOpenEdit}
                       />
                     </Box>
