@@ -1,11 +1,16 @@
-import { useId, useCallback, useEffect, useRef } from 'react';
+import { useId, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { map } from './core/MapView';
 import { formatTime, getStatusColor } from '../common/util/formatter';
 import { mapIconKey } from './core/preloadImages';
 import { useAttributePreference } from '../common/util/preferences';
 import { useCatchCallback } from '../reactHelper';
-import { findFonts, fromMapCoordinates, toMapCoordinates } from './core/mapUtil';
+import {
+  findFonts,
+  fromMapCoordinates,
+  hasValidCoordinates,
+  toMapCoordinates,
+} from './core/mapUtil';
 
 const MapPositions = ({
   positions: propPositions,
@@ -26,7 +31,8 @@ const MapPositions = ({
 
   const iconScale = propIconScale !== undefined ? propIconScale : 1.0; // Locked to 1.0 for consistency
 
-  const storePositions = useSelector((state) => Object.values(state.session.positions || {}));
+  const positionsByDevice = useSelector((state) => state.session.positions);
+  const storePositions = useMemo(() => Object.values(positionsByDevice || {}), [positionsByDevice]);
   const positions = propPositions !== undefined ? propPositions : storePositions;
   const devices = useSelector((state) => state.devices.items);
   const storeSelectedDeviceId = useSelector((state) => state.devices.selectedId);
@@ -314,7 +320,7 @@ const MapPositions = ({
                 ? Number(it.deviceId) !== Number(selectedDeviceId)
                 : Number(it.deviceId) === Number(selectedDeviceId),
             )
-            .filter((it) => it.latitude !== null && it.longitude !== null)
+            .filter(hasValidCoordinates)
             .map((position) => ({
               type: 'Feature',
               geometry: {

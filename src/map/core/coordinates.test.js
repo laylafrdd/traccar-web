@@ -20,3 +20,8 @@ test('retains the automatic-camera sentinel only in usable map positions', () =>
   assert.equal(isUsableMapPosition({ latitude: 0, longitude: 0 }), false);
   assert.equal(isUsableMapPosition({ latitude: 0, longitude: 106 }), true);
 });
+
+test('does not treat a single zero coordinate as missing', () => {
+  assert.equal(hasValidCoordinates({ latitude: -6.2, longitude: 0 }), true);
+  assert.equal(isUsableMapPosition({ latitude: -6.2, longitude: 0 }), true);
+});
