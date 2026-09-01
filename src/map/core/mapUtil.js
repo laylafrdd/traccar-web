@@ -3,6 +3,8 @@ import turfCircle from '@turf/circle';
 import gcoord from 'gcoord';
 import { map } from './MapView';
 
+export { hasValidCoordinates, isUsableMapPosition } from './coordinates';
+
 const coordinateSystem = (id) => {
   switch (id) {
     case 'gcj02':
