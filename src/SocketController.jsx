@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Snackbar } from '@mui/material';
-import { devicesActions, sessionActions } from './store';
+import { devicesActions, sessionActions, tasksActions } from './store';
 import { useCatchCallback, useAsyncTask } from './reactHelper';
 import { snackBarDurationLongMs } from './common/util/duration';
 import alarm from './resources/alarm.mp3';
@@ -106,12 +106,21 @@ const SocketController = () => {
         if (devicesResponse.ok) {
           dispatch(devicesActions.update(await devicesResponse.json()));
         }
+        const tasksResponse = await fetch('/api/tasks');
+        if (socketRef.current !== socket) return;
+        if (tasksResponse.ok) {
+          dispatch(tasksActions.refresh(await tasksResponse.json()));
+        }
         const positionsResponse = await fetch('/api/positions');
         if (socketRef.current !== socket) return;
         if (positionsResponse.ok) {
           dispatch(sessionActions.updatePositions(await positionsResponse.json()));
         }
-        if (devicesResponse.status === 401 || positionsResponse.status === 401) {
+        if (
+          devicesResponse.status === 401 ||
+          tasksResponse.status === 401 ||
+          positionsResponse.status === 401
+        ) {
           navigate('/login');
         }
       } catch {
@@ -144,6 +153,9 @@ const SocketController = () => {
       }
       if (data.logs) {
         dispatch(sessionActions.updateLogs(data.logs));
+      }
+      if (data.tasks) {
+        dispatch(tasksActions.update(data.tasks));
       }
     };
   }, [clearReconnectTimeout, dispatch, navigate]);

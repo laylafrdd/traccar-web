@@ -94,7 +94,29 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
     }
   }, [dispatch, onClose, onAddWaypoint, item]);
 
-  const validate = () => item && item.name && item.deviceId;
+  const validate = () => {
+    if (
+      !item?.name?.trim() ||
+      !item.deviceId ||
+      !Number.isFinite(item.reachRadius) ||
+      item.reachRadius <= 0
+    ) {
+      return false;
+    }
+    const waypoints = editMode ? [...item.waypoints, ...editingWaypoints] : item.waypoints;
+    return (
+      waypoints.length > 0 &&
+      waypoints.every(
+        (waypoint) =>
+          Number.isFinite(waypoint.latitude) &&
+          Number.isFinite(waypoint.longitude) &&
+          waypoint.latitude >= -90 &&
+          waypoint.latitude <= 90 &&
+          waypoint.longitude >= -180 &&
+          waypoint.longitude <= 180,
+      )
+    );
+  };
 
   const handleSave = useCatch(async () => {
     let url = '/api/tasks';
@@ -107,7 +129,9 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
     const waypointsToSave = editMode ? [...item.waypoints, ...editingWaypoints] : item.waypoints;
 
     const payload = {
-      ...item,
+      name: item.name.trim(),
+      deviceId: item.deviceId,
+      reachRadius: item.reachRadius,
       waypoints: JSON.stringify(waypointsToSave),
     };
 
