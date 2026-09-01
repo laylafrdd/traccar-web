@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   Accordion,
   AccordionSummary,
@@ -28,6 +29,7 @@ import fetchOrThrow from '../common/util/fetchOrThrow';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import TuneIcon from '@mui/icons-material/Tune';
 import ImageIcon from '@mui/icons-material/Image';
+import RotateLeftIcon from '@mui/icons-material/RotateLeft';
 
 const DevicePage = () => {
   const { classes } = useSettingsStyles();
@@ -45,6 +47,8 @@ const DevicePage = () => {
   const [showQr, setShowQr] = useState(false);
   const [imageFile, setImageFile] = useState(null);
 
+  const position = useSelector((state) => state.session.positions[item?.id]);
+
   const handleFileInput = useCatch(async (newFile) => {
     setImageFile(newFile);
     if (newFile && item?.id) {
@@ -60,6 +64,22 @@ const DevicePage = () => {
   });
 
   const validate = () => item && item.name && item.uniqueId;
+
+  const handleResetDistance = useCatch(async () => {
+    if (!window.confirm(t('sharedResetDistanceConfirm'))) {
+      return;
+    }
+    const resetItem = {
+      deviceId: item.id,
+      hours: position?.attributes?.hours || 0,
+      totalDistance: 0,
+    };
+    await fetchOrThrow(`/api/devices/${item.id}/accumulators`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(resetItem),
+    });
+  });
 
   return (
     <EditItemView
@@ -170,6 +190,28 @@ const DevicePage = () => {
               </Button>
             </AccordionDetails>
           </Accordion>
+          {item.id && (
+            <Accordion>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                >
+                  <RotateLeftIcon fontSize="small" color="primary" /> {t('sharedMaintenance')}
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails className={classes.details}>
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  onClick={handleResetDistance}
+                  disabled={!position}
+                >
+                  {t('sharedResetDistance')}
+                </Button>
+              </AccordionDetails>
+            </Accordion>
+          )}
           {item.id && (
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
