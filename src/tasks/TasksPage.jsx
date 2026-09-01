@@ -53,7 +53,8 @@ const TasksPage = () => {
 
   const editingWaypoints = useSelector((state) => state.tasks.editingWaypoints);
   const editMode = useSelector((state) => state.tasks.editMode);
-  const synchronizedItems = useSelector((state) => Object.values(state.tasks.items));
+  const taskItems = useSelector((state) => state.tasks.items);
+  const synchronizedItems = useMemo(() => Object.values(taskItems), [taskItems]);
 
   useEffect(() => {
     setItems(synchronizedItems);
@@ -337,12 +338,14 @@ const TasksPage = () => {
                 '& fieldset': { border: 'none' },
               },
             }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ color: '#0F4F48' }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: '#0F4F48' }} />
+                  </InputAdornment>
+                ),
+              },
             }}
           />
         </Paper>

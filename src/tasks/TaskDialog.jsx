@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -24,12 +24,15 @@ import AddLocationIcon from '@mui/icons-material/AddLocation';
 import { useCatch, useAsyncTask } from '../reactHelper';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { tasksActions } from '../store';
+import { taskDeviceValue } from './taskDeviceValue';
 
 const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint }) => {
   const dispatch = useDispatch();
 
-  const devices = useSelector((state) =>
-    Object.values(state.devices.items).sort((a, b) => a.name.localeCompare(b.name)),
+  const devicesById = useSelector((state) => state.devices.items);
+  const devices = useMemo(
+    () => Object.values(devicesById).sort((a, b) => a.name.localeCompare(b.name)),
+    [devicesById],
   );
 
   const editingWaypoints = useSelector((state) => state.tasks.editingWaypoints);
@@ -41,6 +44,7 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
     reachRadius: 100,
     status: 'PENDING',
   });
+  const selectedDeviceValue = taskDeviceValue(item.deviceId, devices);
   const [editMode, setEditMode] = useState(false);
 
   useAsyncTask(async () => {
@@ -71,8 +75,7 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
       }
       setEditMode(false);
     }
-    // devices is re-derived (Object.values + sort) into a new array each render; adding it would
-    // refetch the task on every render while open. It is only read to pick a default deviceId.
+    // Devices are only read to pick a default device ID when the dialog opens.
     // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [open, taskId, pendingItem]);
 
@@ -210,11 +213,12 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
           <FormControl fullWidth size="small">
             <InputLabel>Vehicle</InputLabel>
             <Select
-              value={item.deviceId || ''}
+              value={selectedDeviceValue}
               onChange={(e) => setItem({ ...item, deviceId: e.target.value })}
               label="Vehicle"
               disabled={!!taskId}
             >
+              <MenuItem value="">Select vehicle</MenuItem>
               {devices.map((device) => (
                 <MenuItem key={device.id} value={device.id} sx={{ fontFamily: 'Poppins' }}>
                   {device.name}
@@ -267,7 +271,7 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
                   <ListItemText
                     primary={`Waypoint ${index + 1}${index >= item.waypoints.length ? ' (new)' : ''}`}
                     secondary={`${wp.latitude?.toFixed(6)}, ${wp.longitude?.toFixed(6)}`}
-                    primaryTypographyProps={{ sx: { fontSize: '0.8rem', fontWeight: 600 } }}
+                    slotProps={{ primary: { sx: { fontSize: '0.8rem', fontWeight: 600 } } }}
                     secondaryTypographyProps={{ sx: { fontSize: '0.7rem' } }}
                   />
                   {index >= item.waypoints.length && (
@@ -291,7 +295,7 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
                   <ListItemText
                     primary="No waypoints yet"
                     secondary="Click 'Add on Map' then click on the map"
-                    primaryTypographyProps={{ sx: { fontSize: '0.8rem', color: '#999' } }}
+                    slotProps={{ primary: { sx: { fontSize: '0.8rem', color: '#999' } } }}
                     secondaryTypographyProps={{ sx: { fontSize: '0.7rem' } }}
                   />
                 </ListItem>
