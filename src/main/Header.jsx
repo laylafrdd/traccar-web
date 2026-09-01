@@ -124,7 +124,7 @@ const MobileNav = ({ onClose, user, readonly, onLogout, t }) => {
               </ListItemIcon>
               <ListItemText
                 primary={user.name || t('settingsUser')}
-                primaryTypographyProps={{ sx: { fontSize: '0.9rem', fontWeight: 500 } }}
+                slotProps={{ primary: { sx: { fontSize: '0.9rem', fontWeight: 500 } } }}
               />
             </ListItemButton>
           </ListItem>
@@ -141,7 +141,7 @@ const MobileNav = ({ onClose, user, readonly, onLogout, t }) => {
               </ListItemIcon>
               <ListItemText
                 primary={t('settingsTitle')}
-                primaryTypographyProps={{ sx: { fontSize: '0.9rem', fontWeight: 500 } }}
+                slotProps={{ primary: { sx: { fontSize: '0.9rem', fontWeight: 500 } } }}
               />
             </ListItemButton>
           </ListItem>
@@ -155,8 +155,8 @@ const MobileNav = ({ onClose, user, readonly, onLogout, t }) => {
           </ListItemIcon>
           <ListItemText
             primary={t('loginLogout')}
-            primaryTypographyProps={{
-              sx: { fontSize: '0.9rem', fontWeight: 500, color: '#d32f2f' },
+            slotProps={{
+              primary: { sx: { fontSize: '0.9rem', fontWeight: 500, color: '#d32f2f' } },
             }}
           />
         </ListItemButton>

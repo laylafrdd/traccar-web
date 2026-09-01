@@ -294,17 +294,21 @@ const DevicesPage = () => {
                   }),
                 },
               }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon
-                      sx={{
-                        color: isSettingsLayout ? '#aaa' : (theme) => theme.palette.text.secondary,
-                        fontSize: isSettingsLayout ? '1.2rem' : undefined,
-                      }}
-                    />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon
+                        sx={{
+                          color: isSettingsLayout
+                            ? '#aaa'
+                            : (theme) => theme.palette.text.secondary,
+                          fontSize: isSettingsLayout ? '1.2rem' : undefined,
+                        }}
+                      />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <Box sx={{ flexGrow: 1, display: { xs: 'none', sm: 'block' } }} />

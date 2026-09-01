@@ -271,8 +271,10 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
                   <ListItemText
                     primary={`Waypoint ${index + 1}${index >= item.waypoints.length ? ' (new)' : ''}`}
                     secondary={`${wp.latitude?.toFixed(6)}, ${wp.longitude?.toFixed(6)}`}
-                    slotProps={{ primary: { sx: { fontSize: '0.8rem', fontWeight: 600 } } }}
-                    secondaryTypographyProps={{ sx: { fontSize: '0.7rem' } }}
+                    slotProps={{
+                      primary: { sx: { fontSize: '0.8rem', fontWeight: 600 } },
+                      secondary: { sx: { fontSize: '0.7rem' } },
+                    }}
                   />
                   {index >= item.waypoints.length && (
                     <ListItemSecondaryAction>
@@ -295,8 +297,10 @@ const TaskDialog = ({ open, taskId, onClose, onSaved, pendingItem, onAddWaypoint
                   <ListItemText
                     primary="No waypoints yet"
                     secondary="Click 'Add on Map' then click on the map"
-                    slotProps={{ primary: { sx: { fontSize: '0.8rem', color: '#999' } } }}
-                    secondaryTypographyProps={{ sx: { fontSize: '0.7rem' } }}
+                    slotProps={{
+                      primary: { sx: { fontSize: '0.8rem', color: '#999' } },
+                      secondary: { sx: { fontSize: '0.7rem' } },
+                    }}
                   />
                 </ListItem>
               )}

@@ -725,7 +725,7 @@ const ReplayPage = () => {
                   value={customFrom}
                   onChange={(e) => setCustomFrom(e.target.value)}
                   className={classes.styledControl}
-                  InputLabelProps={{ shrink: true }}
+                  slotProps={{ inputLabel: { shrink: true } }}
                 />
                 <TextField
                   fullWidth
@@ -735,7 +735,7 @@ const ReplayPage = () => {
                   value={customTo}
                   onChange={(e) => setCustomTo(e.target.value)}
                   className={classes.styledControl}
-                  InputLabelProps={{ shrink: true }}
+                  slotProps={{ inputLabel: { shrink: true } }}
                 />
               </>
             )}

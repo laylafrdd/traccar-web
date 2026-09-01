@@ -207,6 +207,7 @@ const UserDialog = ({ open, userId, onClose, onSaved }) => {
               }}
             >
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',
@@ -512,7 +513,7 @@ const UserDialog = ({ open, userId, onClose, onSaved }) => {
                       })
                     }
                     disabled={!manager}
-                    InputLabelProps={{ shrink: true }}
+                    slotProps={{ inputLabel: { shrink: true } }}
                   />
                   <TextField
                     type="number"

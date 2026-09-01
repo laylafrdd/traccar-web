@@ -252,20 +252,22 @@ const Sidebar = () => {
                 </ListItemIcon>
                 <ListItemText
                   primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: '0.7rem',
-                    fontWeight:
-                      location.pathname === item.path ||
-                      (location.pathname === '/' && item.id === 'map') ||
-                      (item.subItems &&
-                        location.pathname.startsWith('/reports') &&
-                        item.id === 'reports') ||
-                      (item.subItems &&
-                        location.pathname.startsWith('/settings') &&
-                        item.id === 'settings') ||
-                      (item.id === 'tasks' && location.pathname.startsWith('/tasks'))
-                        ? 600
-                        : 400,
+                  slotProps={{
+                    primary: {
+                      fontSize: '0.7rem',
+                      fontWeight:
+                        location.pathname === item.path ||
+                        (location.pathname === '/' && item.id === 'map') ||
+                        (item.subItems &&
+                          location.pathname.startsWith('/reports') &&
+                          item.id === 'reports') ||
+                        (item.subItems &&
+                          location.pathname.startsWith('/settings') &&
+                          item.id === 'settings') ||
+                        (item.id === 'tasks' && location.pathname.startsWith('/tasks'))
+                          ? 600
+                          : 400,
+                    },
                   }}
                 />
                 {item.subItems &&
@@ -314,9 +316,11 @@ const Sidebar = () => {
                         </ListItemIcon>
                         <ListItemText
                           primary={subItem.text}
-                          primaryTypographyProps={{
-                            fontSize: '0.65rem',
-                            fontWeight: location.pathname === subItem.path ? 600 : 400,
+                          slotProps={{
+                            primary: {
+                              fontSize: '0.65rem',
+                              fontWeight: location.pathname === subItem.path ? 600 : 400,
+                            },
                           }}
                         />
                       </ListItemButton>
