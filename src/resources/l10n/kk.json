@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Жүктеу...",
     "sharedHide": "Жасыру",
     "sharedSave": "Сақтау",
@@ -237,6 +237,7 @@
     "devicesAndState": "Құрылғылар және Жай - күйлер",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Құрылғылар",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Идентификатор",

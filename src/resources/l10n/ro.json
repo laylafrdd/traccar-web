@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Se încarcă...",
     "sharedHide": "Ascunde",
     "sharedSave": "Salvează",
@@ -237,6 +237,7 @@
     "devicesAndState": "Dispozitive și Stare",
     "deviceSelected": "Dispozitiv Selectat",
     "deviceTitle": "Dispozitive",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Titlu Dispozitiv",
     "deviceSecondaryInfo": "Detaliu Dispozitiv",
     "deviceIdentifier": "Identificator",

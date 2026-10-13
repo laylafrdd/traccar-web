@@ -30,57 +30,56 @@ const transformGeometry = (geometry, from, to) => ({
 });
 
 export const loadImage = (url) =>
-  new Promise((imageLoaded) => {
+  new Promise((imageLoaded, imageFailed) => {
     const image = new Image();
-    image.onload = () => imageLoaded(image);
+    image.decoding = 'sync';
+    image.onload = async () => {
+      try {
+        if (image.decode) {
+          await image.decode();
+        }
+      } catch {
+        // decode() can reject for SVG in some browsers; the image is still usable.
+      }
+      imageLoaded(image);
+    };
+    image.onerror = () => {
+      console.error('Failed to load map image:', url);
+      imageFailed(new Error(`Failed to load image: ${url}`));
+    };
     image.src = url;
   });
 
-const canvasTintImage = (image, color) => {
+// Draws an icon on a transparent canvas without tinting or background so
+// full-color 3D icons keep their original appearance. The canvas is padded so
+// the (often large) source image is normalized to a consistent output size.
+export const prepareIcon = (icon) => {
+  const size = 128;
   const canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
-  canvas.style.width = `${image.width}px`;
-  canvas.style.height = `${image.height}px`;
+  canvas.width = size;
+  canvas.height = size;
+  canvas.style.width = `${size}px`;
+  canvas.style.height = `${size}px`;
 
   const context = canvas.getContext('2d');
+  context.clearRect(0, 0, size, size);
 
-  context.save();
-  context.fillStyle = color;
-  context.globalAlpha = 1;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.globalCompositeOperation = 'destination-atop';
-  context.globalAlpha = 1;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  context.restore();
-
-  return canvas;
-};
-
-export const prepareIcon = (background, icon, color) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = background.width;
-  canvas.height = background.height;
-  canvas.style.width = `${background.width}px`;
-  canvas.style.height = `${background.height}px`;
-
-  const context = canvas.getContext('2d');
-  context.drawImage(background, 0, 0, canvas.width, canvas.height);
-
-  if (icon) {
-    const iconRatio = 0.5;
-    const imageWidth = canvas.width * iconRatio;
-    const imageHeight = canvas.height * iconRatio;
+  const naturalWidth = icon?.naturalWidth || icon?.width || 0;
+  const naturalHeight = icon?.naturalHeight || icon?.height || 0;
+  if (naturalWidth && naturalHeight) {
+    const scale = Math.min(size / naturalWidth, size / naturalHeight);
+    const imageWidth = naturalWidth * scale;
+    const imageHeight = naturalHeight * scale;
     context.drawImage(
-      canvasTintImage(icon, color),
-      (canvas.width - imageWidth) / 2,
-      (canvas.height - imageHeight) / 2,
+      icon,
+      (size - imageWidth) / 2,
+      (size - imageHeight) / 2,
       imageWidth,
       imageHeight,
     );
   }
 
-  return context.getImageData(0, 0, canvas.width, canvas.height);
+  return context.getImageData(0, 0, size, size);
 };
 
 export const reverseCoordinates = (it) => {

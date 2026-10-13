@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "טוען...",
     "sharedHide": "הסתר",
     "sharedSave": "שמירה",
@@ -237,6 +237,7 @@
     "devicesAndState": "מכשירים וסטטוס",
     "deviceSelected": "התקן שנבחר",
     "deviceTitle": "מכשירים",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "שם המכשיר",
     "deviceSecondaryInfo": "פרטי המכשיר",
     "deviceIdentifier": "מזהה",

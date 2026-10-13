@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "लोड हो रहा है...",
     "sharedHide": "छिपाना",
     "sharedSave": "सुरक्षित करें",
@@ -237,6 +237,7 @@
     "devicesAndState": "उपकरण एवम स्तिति",
     "deviceSelected": "Selected Device",
     "deviceTitle": "उपकरण",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "पहचानकर्ता",

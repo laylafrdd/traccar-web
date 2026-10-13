@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "පූරණය ස්ථානයේ...",
     "sharedHide": "සඟවන්න",
     "sharedSave": "සුරකින්න",
@@ -237,6 +237,7 @@
     "devicesAndState": "උපාංග සහ තත්ත්වය",
     "deviceSelected": "Selected Device",
     "deviceTitle": "උපාංග",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "හඳුන්වනවා",

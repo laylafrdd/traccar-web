@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "பதிவு செய்",
     "sharedHide": "மறை",
     "sharedSave": "சேமி",
@@ -237,6 +237,7 @@
     "devicesAndState": "கருவிகள் மற்றும் அதன் நிலை",
     "deviceSelected": "Selected Device",
     "deviceTitle": "சாதனம்",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "அடையாளங்காட்டி",

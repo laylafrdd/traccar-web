@@ -1,9 +1,6 @@
-import { grey } from '@mui/material/colors';
-import { createTheme } from '@mui/material';
 import { loadImage, prepareIcon } from './mapUtil';
 
 import directionSvg from '../../resources/images/direction.svg';
-import backgroundSvg from '../../resources/images/background.svg';
 import animalSvg from '../../resources/images/icon/animal.svg';
 import bicycleSvg from '../../resources/images/icon/bicycle.svg';
 import boatSvg from '../../resources/images/icon/boat.svg';
@@ -66,16 +63,8 @@ export const mapIconKey = (category) => {
 
 export const mapImages = {};
 
-const theme = createTheme({
-  palette: {
-    neutral: { main: grey[500] },
-  },
-});
-
 export default async () => {
-  const background = await loadImage(backgroundSvg);
-  mapImages.background = await prepareIcon(background);
-  mapImages.direction = await prepareIcon(await loadImage(directionSvg));
+  mapImages.direction = prepareIcon(await loadImage(directionSvg));
 
   const [idleIcon, parkingIcon] = await Promise.all([
     loadImage('/icon/idle.png'),
@@ -86,19 +75,12 @@ export default async () => {
 
   await Promise.all(
     Object.keys(mapIcons).map(async (category) => {
-      const results = [];
+      const icon = await loadImage(mapIcons[category]);
+      const prepared = prepareIcon(icon);
+      mapImages[category] = prepared;
       ['info', 'success', 'error', 'neutral'].forEach((color) => {
-        results.push(
-          loadImage(mapIcons[category]).then((icon) => {
-            mapImages[`${category}-${color}`] = prepareIcon(
-              background,
-              icon,
-              theme.palette[color].main,
-            );
-          }),
-        );
+        mapImages[`${category}-${color}`] = prepared;
       });
-      await Promise.all(results);
     }),
   );
 };

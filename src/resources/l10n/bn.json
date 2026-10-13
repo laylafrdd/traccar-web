@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "লোড হচ্ছে ...",
     "sharedHide": "লুকিয়ে রাখুন",
     "sharedSave": " সংরক্ষণ করুন",
@@ -237,6 +237,7 @@
     "devicesAndState": "ডিভাইস ও অবস্থা",
     "deviceSelected": "Selected Device",
     "deviceTitle": "ডিভাইস",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Identifier",

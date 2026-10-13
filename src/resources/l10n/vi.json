@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Đang tải...",
     "sharedHide": "Ẩn",
     "sharedSave": "Lưu",
@@ -237,6 +237,7 @@
     "devicesAndState": "Các thiết bị và trạng thái",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Các thiết bị",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Định danh",

@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "載入中……",
     "sharedHide": "隱藏",
     "sharedSave": "儲存",
@@ -237,6 +237,7 @@
     "devicesAndState": "設備與狀態",
     "deviceSelected": "已選定的設備",
     "deviceTitle": "設備",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "設備標題",
     "deviceSecondaryInfo": "設備詳情",
     "deviceIdentifier": "識別號碼",

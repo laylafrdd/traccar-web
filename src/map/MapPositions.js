@@ -17,7 +17,6 @@ const MapPositions = ({
   onMapClick,
   onMarkerClick,
   showStatus,
-  selectedPosition,
   titleField,
   selectedDeviceId: propSelectedDeviceId,
   iconScale: propIconScale,
@@ -29,7 +28,7 @@ const MapPositions = ({
   const clusters = `${id}-clusters`;
   const selected = `${id}-selected`;
 
-  const iconScale = propIconScale !== undefined ? propIconScale : 1.0; // Locked to 1.0 for consistency
+  const iconScale = propIconScale !== undefined ? propIconScale : 0.5;
 
   const positionsByDevice = useSelector((state) => state.session.positions);
   const storePositions = useMemo(() => Object.values(positionsByDevice || {}), [positionsByDevice]);
@@ -40,26 +39,13 @@ const MapPositions = ({
     propSelectedDeviceId !== undefined ? propSelectedDeviceId : storeSelectedDeviceId;
 
   const mapCluster = useAttributePreference('mapCluster', true);
-  const directionType = useAttributePreference('mapDirection', 'selected');
 
   const disabledRef = useRef(disabled);
   disabledRef.current = disabled;
 
   const createFeature = useCallback(
-    (devices, position, selectedPositionId) => {
+    (devices, position) => {
       const device = devices[position.deviceId];
-      let showDirection;
-      switch (directionType) {
-        case 'none':
-          showDirection = false;
-          break;
-        case 'all':
-          showDirection = position.course > 0;
-          break;
-        default:
-          showDirection = selectedPositionId === position.id && position.course > 0;
-          break;
-      }
       return {
         id: position.id,
         deviceId: position.deviceId,
@@ -68,10 +54,9 @@ const MapPositions = ({
         category: mapIconKey(device.category),
         color: showStatus ? position.attributes.color || getStatusColor(device.status) : 'neutral',
         rotation: position.course || 0,
-        direction: showDirection,
       };
     },
-    [directionType, showStatus],
+    [showStatus],
   );
 
   const onMouseEnter = useCallback(() => {
@@ -125,7 +110,7 @@ const MapPositions = ({
         canvas.height = badgeH;
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, badgeW, badgeH);
-        ctx.fillStyle = '#5FC63F';
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.moveTo(radius, 0);
         ctx.lineTo(badgeW - radius, 0);
@@ -172,12 +157,13 @@ const MapPositions = ({
             source,
             filter: ['!has', 'point_count'],
             layout: {
-              'icon-image': '{category}-{color}',
+              'icon-image': '{category}',
               'icon-size': iconScale,
               'icon-allow-overlap': true,
+              'icon-rotate': ['get', 'rotation'],
+              'icon-rotation-alignment': 'map',
               'symbol-sort-key': ['get', 'id'],
               'icon-pitch-alignment': 'viewport',
-              'icon-rotation-alignment': 'viewport',
             },
           });
         }
@@ -203,25 +189,9 @@ const MapPositions = ({
               'icon-rotation-alignment': 'viewport',
             },
             paint: {
-              'text-color': '#ffffff',
+              'text-color': '#333333',
               'icon-translate': [0, 60 * iconScale],
               'text-translate': [0, 60 * iconScale],
-            },
-          });
-        }
-        if (!map.getLayer(`direction-${source}`)) {
-          map.addLayer({
-            id: `direction-${source}`,
-            type: 'symbol',
-            source,
-            filter: ['all', ['!has', 'point_count'], ['==', 'direction', true]],
-            layout: {
-              'icon-image': 'direction',
-              'icon-size': iconScale,
-              'icon-allow-overlap': true,
-              'icon-rotate': ['get', 'rotation'],
-              'icon-rotation-alignment': 'map',
-              'icon-pitch-alignment': 'viewport',
             },
           });
         }
@@ -230,6 +200,26 @@ const MapPositions = ({
         map.on('click', source, onMarkerClickCallback);
       });
 
+      if (!map.hasImage('cluster-bg')) {
+        const size = 64;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = '#9e9e9e';
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill();
+        const img = ctx.getImageData(0, 0, size, size);
+        map.addImage('cluster-bg', {
+          width: size,
+          height: size,
+          data: new Uint8Array(img.data.buffer),
+        });
+      }
+
       if (!map.getLayer(clusters)) {
         map.addLayer({
           id: clusters,
@@ -237,13 +227,16 @@ const MapPositions = ({
           source: id,
           filter: ['has', 'point_count'],
           layout: {
-            'icon-image': 'background',
+            'icon-image': 'cluster-bg',
             'icon-size': iconScale,
             'text-field': '{point_count_abbreviated}',
             'text-font': findFonts(map),
             'text-size': 14,
             'icon-pitch-alignment': 'viewport',
             'icon-rotation-alignment': 'viewport',
+          },
+          paint: {
+            'text-color': '#ffffff',
           },
         });
       }
@@ -266,7 +259,6 @@ const MapPositions = ({
         map.off('click', source, onMarkerClickCallback);
         if (map.getLayer(`label-${source}`)) map.removeLayer(`label-${source}`);
         if (map.getLayer(source)) map.removeLayer(source);
-        if (map.getLayer(`direction-${source}`)) map.removeLayer(`direction-${source}`);
         if (map.getSource(source)) map.removeSource(source);
       });
     };
@@ -301,8 +293,6 @@ const MapPositions = ({
         map.setPaintProperty(`label-${source}`, 'icon-translate', [0, 60 * iconScale]);
         map.setPaintProperty(`label-${source}`, 'text-translate', [0, 60 * iconScale]);
       }
-      if (map.getLayer(`direction-${source}`))
-        map.setLayoutProperty(`direction-${source}`, 'icon-size', iconScale);
     });
     if (map.getLayer(clusters)) map.setLayoutProperty(clusters, 'icon-size', iconScale);
   }, [id, selected, clusters, iconScale, titleField]);
@@ -327,7 +317,7 @@ const MapPositions = ({
                 type: 'Point',
                 coordinates: toMapCoordinates(position.longitude, position.latitude),
               },
-              properties: createFeature(devices, position, selectedPosition && selectedPosition.id),
+              properties: createFeature(devices, position),
             })),
         });
       }
@@ -341,7 +331,6 @@ const MapPositions = ({
     onClusterClick,
     devices,
     positions,
-    selectedPosition,
     selectedDeviceId,
     createFeature,
   ]);
