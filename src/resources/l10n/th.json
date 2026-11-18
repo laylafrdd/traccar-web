@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "กำลังโหลด...",
     "sharedHide": "ซ่อน",
     "sharedSave": "จัดเก็บแฟ้มข้อมูล",
@@ -237,6 +237,7 @@
     "devicesAndState": "อุปกรณ์และสถานะ",
     "deviceSelected": "อุปกรณ์ที่เลือก",
     "deviceTitle": "เครื่อง/อุปกรณ์",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "ชื่ออุปกรณ์",
     "deviceSecondaryInfo": "รายละเอียดอุปกรณ์",
     "deviceIdentifier": "ระบุเลขอุปกรณ์",

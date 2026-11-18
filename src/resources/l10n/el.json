@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Φόρτωση...",
     "sharedHide": "Απόκρυψη",
     "sharedSave": "Αποθήκευση",
@@ -237,6 +237,7 @@
     "devicesAndState": "Κατάσταση Συσκευών",
     "deviceSelected": "Επιλεγμένη Συσκευή",
     "deviceTitle": "Συσκευές",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Τίτλος Συσκευής",
     "deviceSecondaryInfo": "Λεπτομέρεια Συσκευής",
     "deviceIdentifier": "Αναγνωριστικό",

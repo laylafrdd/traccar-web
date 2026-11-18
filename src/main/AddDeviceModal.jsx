@@ -415,7 +415,7 @@ const AddDeviceModal = ({ open, onClose, onDeviceAdded }) => {
                 onChange={handleExpirationChange}
                 disabled={!admin}
                 className={classes.field}
-                InputLabelProps={{ shrink: true }}
+                slotProps={{ inputLabel: { shrink: true } }}
               />
               <FormControlLabel
                 control={

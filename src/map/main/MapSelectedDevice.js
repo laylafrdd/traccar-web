@@ -4,7 +4,7 @@ import dimensions from '../../common/theme/dimensions';
 import { map } from '../core/MapView';
 import { usePrevious } from '../../reactHelper';
 import { useAttributePreference } from '../../common/util/preferences';
-import { toMapCoordinates } from '../core/mapUtil';
+import { hasValidCoordinates, toMapCoordinates } from '../core/mapUtil';
 
 const MapSelectedDevice = () => {
   const currentTime = useSelector((state) => state.devices.selectTime);
@@ -30,7 +30,7 @@ const MapSelectedDevice = () => {
       (currentId !== previousId ||
         currentTime !== previousTime ||
         (mapFollow && positionChanged)) &&
-      position
+      hasValidCoordinates(position)
     ) {
       map.easeTo({
         center: toMapCoordinates(position.longitude, position.latitude),

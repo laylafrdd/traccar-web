@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Indlæser... ",
     "sharedHide": "Skjul",
     "sharedSave": "Gem",
@@ -237,6 +237,7 @@
     "devicesAndState": "Enheder og status",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Enheder",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Imei nr",

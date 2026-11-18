@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Завантаження... ",
     "sharedHide": "Приховувати",
     "sharedSave": "Зберегти",
@@ -237,6 +237,7 @@
     "devicesAndState": "Пристрої та стан",
     "deviceSelected": "Selected Device",
     "deviceTitle": " Прилади",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Iдентифікатор",

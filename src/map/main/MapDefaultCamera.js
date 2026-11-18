@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { usePreference } from '../../common/util/preferences';
 import { map } from '../core/MapView';
-import { toMapCoordinates } from '../core/mapUtil';
+import { hasValidCoordinates, isUsableMapPosition, toMapCoordinates } from '../core/mapUtil';
 
 const MapDefaultCamera = ({ filteredPositions }) => {
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
@@ -19,7 +19,7 @@ const MapDefaultCamera = ({ filteredPositions }) => {
     if (initialized) return;
     if (selectedDeviceId) {
       const position = positions[selectedDeviceId];
-      if (position && (position.latitude !== 0 || position.longitude !== 0)) {
+      if (isUsableMapPosition(position)) {
         map.jumpTo({
           center: toMapCoordinates(position.longitude, position.latitude),
           zoom: Math.max(defaultZoom > 0 ? defaultZoom : map.getZoom(), 10),
@@ -27,7 +27,7 @@ const MapDefaultCamera = ({ filteredPositions }) => {
         setInitialized(true);
       }
     } else {
-      if (defaultLatitude && defaultLongitude) {
+      if (hasValidCoordinates({ latitude: defaultLatitude, longitude: defaultLongitude })) {
         map.jumpTo({
           center: toMapCoordinates(defaultLongitude, defaultLatitude),
           zoom: defaultZoom,
@@ -35,7 +35,7 @@ const MapDefaultCamera = ({ filteredPositions }) => {
         setInitialized(true);
       } else {
         const coordinates = (filteredPositions || Object.values(positions))
-          .filter((item) => item.latitude !== 0 || item.longitude !== 0)
+          .filter(isUsableMapPosition)
           .map((item) => toMapCoordinates(item.longitude, item.latitude));
         if (coordinates.length > 1) {
           const bounds = coordinates.reduce(

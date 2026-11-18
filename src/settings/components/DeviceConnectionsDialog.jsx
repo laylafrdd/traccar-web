@@ -150,6 +150,7 @@ const DeviceConnectionsDialog = ({ open, deviceId, onClose }) => {
             {/* Geofences & Notifications Section */}
             <Box>
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',
@@ -189,6 +190,7 @@ const DeviceConnectionsDialog = ({ open, deviceId, onClose }) => {
             {/* Extra Resources Section */}
             <Box>
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',

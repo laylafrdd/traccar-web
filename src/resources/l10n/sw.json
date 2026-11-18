@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Inapakia",
     "sharedHide": "Ficha",
     "sharedSave": "Hifadhi",
@@ -237,6 +237,7 @@
     "devicesAndState": "Vifaa na hali",
     "deviceSelected": "Kifaa kilichochaguliwa",
     "deviceTitle": "Vifaa",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Kichwa cha Kifaa",
     "deviceSecondaryInfo": "Maelezo ya Kifaa",
     "deviceIdentifier": "Kitambulisho",

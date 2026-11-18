@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "იტვირთება...",
     "sharedHide": "დამალვა",
     "sharedSave": "შენახვა",
@@ -237,6 +237,7 @@
     "devicesAndState": "მოწყობილობები და სტატუსი",
     "deviceSelected": "არჩეული მოწყობილობები",
     "deviceTitle": "მოწყობილობები",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "მოწყობილობის დასახელება",
     "deviceSecondaryInfo": "მოწყობილობის დეტალები",
     "deviceIdentifier": "იდენტიფიკატორი",

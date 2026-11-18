@@ -142,6 +142,7 @@ const UserConnectionsDialog = ({ open, userId, onClose }) => {
             {/* Core Access Section */}
             <Box>
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',
@@ -189,6 +190,7 @@ const UserConnectionsDialog = ({ open, userId, onClose }) => {
             {/* Monitoring Section */}
             <Box>
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',
@@ -236,6 +238,7 @@ const UserConnectionsDialog = ({ open, userId, onClose }) => {
             {/* Resources Section */}
             <Box>
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',

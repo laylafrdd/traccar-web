@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Nalagam...",
     "sharedHide": "Skrij",
     "sharedSave": "Shrani",
@@ -237,6 +237,7 @@
     "devicesAndState": "Naprava in stanje",
     "deviceSelected": "Izbrana naprava",
     "deviceTitle": "Naprave",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Naslov naprave",
     "deviceSecondaryInfo": "Podrobnosti naprave",
     "deviceIdentifier": "Identifikacija",

@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "加载中...",
     "sharedHide": "隐藏",
     "sharedSave": "保存",
@@ -237,6 +237,7 @@
     "devicesAndState": "设备和状态",
     "deviceSelected": "已选设备",
     "deviceTitle": "设备",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "设备名称",
     "deviceSecondaryInfo": "设备详情",
     "deviceIdentifier": "标识符",

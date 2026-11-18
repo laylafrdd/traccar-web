@@ -20,10 +20,15 @@ import {
   Chip,
   Pagination,
   Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import LinkIcon from '@mui/icons-material/Link';
+import RotateLeftIcon from '@mui/icons-material/RotateLeft';
 import { useTheme } from '@mui/material/styles';
 import { useAsyncTask } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
@@ -78,6 +83,7 @@ const DevicesPage = () => {
   const [editDeviceId, setEditDeviceId] = useState(null);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
   const [connectionsDeviceId, setConnectionsDeviceId] = useState(null);
+  const [resetDeviceId, setResetDeviceId] = useState(null);
 
   const handleOpenAdd = () => {
     setEditDeviceId(null);
@@ -162,6 +168,31 @@ const DevicesPage = () => {
       setConnectionsDeviceId(deviceId);
       setConnectionsOpen(true);
     },
+  };
+
+  const actionResetDistance = {
+    key: 'resetDistance',
+    title: t('sharedResetDistance'),
+    icon: <RotateLeftIcon fontSize="small" />,
+    handler: (deviceId) => {
+      setResetDeviceId(deviceId);
+    },
+  };
+
+  const handleResetConfirm = async () => {
+    if (!resetDeviceId) return;
+    const position = positions[resetDeviceId];
+    const resetItem = {
+      deviceId: resetDeviceId,
+      hours: position?.attributes?.hours || 0,
+      totalDistance: 0,
+    };
+    await fetchOrThrow(`/api/devices/${resetDeviceId}/accumulators`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(resetItem),
+    });
+    setResetDeviceId(null);
   };
 
   return (
@@ -294,17 +325,21 @@ const DevicesPage = () => {
                   }),
                 },
               }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon
-                      sx={{
-                        color: isSettingsLayout ? '#aaa' : (theme) => theme.palette.text.secondary,
-                        fontSize: isSettingsLayout ? '1.2rem' : undefined,
-                      }}
-                    />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon
+                        sx={{
+                          color: isSettingsLayout
+                            ? '#aaa'
+                            : (theme) => theme.palette.text.secondary,
+                          fontSize: isSettingsLayout ? '1.2rem' : undefined,
+                        }}
+                      />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <Box sx={{ flexGrow: 1, display: { xs: 'none', sm: 'block' } }} />
@@ -675,7 +710,7 @@ const DevicesPage = () => {
                               editPath="/settings/device"
                               endpoint="devices"
                               onReload={() => setTimestamp(Date.now())}
-                              customActions={[actionConnections]}
+                              customActions={[actionResetDistance, actionConnections]}
                               readonly={deviceReadonly}
                               onEdit={handleOpenEdit}
                             />
@@ -877,7 +912,7 @@ const DevicesPage = () => {
                           editPath="/settings/device"
                           endpoint="devices"
                           onReload={() => setTimestamp(Date.now())}
-                          customActions={[actionConnections]}
+                          customActions={[actionResetDistance, actionConnections]}
                           readonly={deviceReadonly}
                           onEdit={handleOpenEdit}
                         />
@@ -998,6 +1033,16 @@ const DevicesPage = () => {
         deviceId={connectionsDeviceId}
         onClose={() => setConnectionsOpen(false)}
       />
+      <Dialog open={!!resetDeviceId} onClose={() => setResetDeviceId(null)}>
+        <DialogTitle>{t('sharedResetDistance')}</DialogTitle>
+        <DialogContent>{t('sharedResetDistanceConfirm')}</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setResetDeviceId(null)}>{t('sharedCancel')}</Button>
+          <Button color="secondary" variant="contained" onClick={handleResetConfirm}>
+            {t('sharedResetDistance')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </PageLayout>
   );
 };

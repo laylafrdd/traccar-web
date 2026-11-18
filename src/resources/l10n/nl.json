@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Laden...",
     "sharedHide": "Verberg",
     "sharedSave": "Opslaan",
@@ -237,6 +237,7 @@
     "devicesAndState": "Apparaten en status",
     "deviceSelected": "Geselecteerd apparaat",
     "deviceTitle": "Apparaten",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Apparaattitel",
     "deviceSecondaryInfo": "Apparaatdetail",
     "deviceIdentifier": "Identifier",

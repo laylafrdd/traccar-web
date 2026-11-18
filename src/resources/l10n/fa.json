@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "در حال بارگزارى ...",
     "sharedHide": "مخفی",
     "sharedSave": "ذخيره",
@@ -237,6 +237,7 @@
     "devicesAndState": "دستگاه ها و وضعیت",
     "deviceSelected": "دستگاه انتخاب شده",
     "deviceTitle": "دستگاه ها",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "عنوان دستگاه",
     "deviceSecondaryInfo": "جزئیات دستگاه",
     "deviceIdentifier": "سريال دستگاه",

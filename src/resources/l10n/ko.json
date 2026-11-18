@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "로딩중...",
     "sharedHide": "숨기기",
     "sharedSave": "저장",
@@ -237,6 +237,7 @@
     "devicesAndState": "기기와 상태",
     "deviceSelected": "선택된 기기",
     "deviceTitle": "기기",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "기기 이름",
     "deviceSecondaryInfo": "기기 설명",
     "deviceIdentifier": "고유값",

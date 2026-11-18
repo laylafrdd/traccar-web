@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "جاري التحميل...",
     "sharedHide": "إخفاء",
     "sharedSave": "حفظ",
@@ -237,6 +237,7 @@
     "devicesAndState": "الأجهزة والحالة",
     "deviceSelected": "الجهاز المحدد",
     "deviceTitle": "الأجهزة",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "عنوان الجهاز",
     "deviceSecondaryInfo": "تفاصيل الجهاز",
     "deviceIdentifier": "المعرف",

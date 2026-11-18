@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Načítavam...",
     "sharedHide": "Schovať",
     "sharedSave": "Uložiť",
@@ -237,6 +237,7 @@
     "devicesAndState": "Zariadenia a Status",
     "deviceSelected": "Vybrané zariadenie",
     "deviceTitle": "Zariadenia",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Názov zariadenia",
     "deviceSecondaryInfo": "Detaily zariadenia",
     "deviceIdentifier": "Identifikátor",

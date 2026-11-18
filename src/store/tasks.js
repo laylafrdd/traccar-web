@@ -14,7 +14,9 @@ const { reducer, actions } = createSlice({
       action.payload.forEach((item) => (state.items[item.id] = item));
     },
     update(state, action) {
-      action.payload.forEach((item) => (state.items[item.id] = item));
+      action.payload.forEach((item) => {
+        state.items[item.id] = { ...state.items[item.id], ...item };
+      });
     },
     selectId(state, action) {
       state.selectedId = action.payload;

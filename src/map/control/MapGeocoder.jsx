@@ -14,7 +14,7 @@ import { makeStyles } from 'tss-react/mui';
 import { createRoot } from 'react-dom/client';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { map } from '../core/MapView';
-import { toMapCoordinates } from '../core/mapUtil';
+import { hasValidBounds, toMapCoordinates } from '../core/mapUtil';
 import { errorsActions } from '../../store';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 
@@ -41,6 +41,11 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
+export const geocoderFeatureKey = (feature) =>
+  feature.id ??
+  feature.properties?.place_id ??
+  `${feature.properties?.osm_type ?? 'unknown'}-${feature.properties?.osm_id ?? feature.geometry?.coordinates?.join(',')}`;
+
 const MapGeocoder = () => {
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -52,16 +57,21 @@ const MapGeocoder = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!query.trim()) {
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) {
       setResults([]);
       setLoading(false);
+      return undefined;
     }
     const controller = new AbortController();
     const timeoutId = setTimeout(async () => {
       setLoading(true);
       try {
-        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=geojson&addressdetails=1`;
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(trimmedQuery)}&format=geojson&addressdetails=1`;
         const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`${response.status} ${response.statusText}`);
+        }
         const data = await response.json();
         setResults(data.features || []);
       } catch (e) {
@@ -104,6 +114,10 @@ const MapGeocoder = () => {
   }, [theme.direction, classes.button]);
 
   const onSelect = (feature) => {
+    if (!hasValidBounds(feature.bbox)) {
+      dispatch(errorsActions.push('Invalid geocoder bounds'));
+      return;
+    }
     const [minX, minY, maxX, maxY] = feature.bbox;
     map.fitBounds([toMapCoordinates(minX, minY), toMapCoordinates(maxX, maxY)], { padding: 40 });
     setAnchorEl(null);
@@ -138,7 +152,7 @@ const MapGeocoder = () => {
                 </ListItemButton>
               ))
             : results.map((feature) => (
-                <ListItemButton key={feature.properties.place_id} onClick={() => onSelect(feature)}>
+                <ListItemButton key={geocoderFeatureKey(feature)} onClick={() => onSelect(feature)}>
                   <ListItemText primary={feature.properties.display_name} />
                 </ListItemButton>
               ))}

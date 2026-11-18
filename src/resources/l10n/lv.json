@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Ielādē...",
     "sharedHide": "Paslēpt",
     "sharedSave": "Saglabāt",
@@ -237,6 +237,7 @@
     "devicesAndState": "Ierīces un to statusi",
     "deviceSelected": "Atlasītā ierīce",
     "deviceTitle": "Ierīces",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Ierīces nosaukums",
     "deviceSecondaryInfo": "Ierīces informācija",
     "deviceIdentifier": "Identifikators",

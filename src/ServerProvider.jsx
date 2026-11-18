@@ -45,7 +45,7 @@ const ServerProvider = ({ children }) => {
       </Alert>
     );
   }
-  if (!initialized) {
+  if  (!initialized) {
     return <Loader />;
   }
   return children;

@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Բեռնվում է",
     "sharedHide": "Թաքցնել",
     "sharedSave": "Պահպանել",
@@ -237,6 +237,7 @@
     "devicesAndState": "Devices and State",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Devices",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Identifier",
