@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "ກຳລັງໂຫລດ...",
     "sharedHide": "Hide",
     "sharedSave": "ບັນທຶກ",
@@ -237,6 +237,7 @@
     "devicesAndState": "ອຸປະກອນແລະສະຖານະ",
     "deviceSelected": "Selected Device",
     "deviceTitle": "ເຄື່ອງ/ອຸປະກອນ",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "ລະບຸເລກອຸປະກອນ",

@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Laster...",
     "sharedHide": "Skjul",
     "sharedSave": "Lagre",
@@ -237,6 +237,7 @@
     "devicesAndState": "Enheter og status",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Enheter",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Identifikator",

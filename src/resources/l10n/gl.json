@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Cargando...",
     "sharedHide": "Agochar",
     "sharedSave": "Gardar",
@@ -237,6 +237,7 @@
     "devicesAndState": "Dispositivos e estado",
     "deviceSelected": "Dispositivo seleccionado",
     "deviceTitle": "Dispositivos",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Título do dispositivo",
     "deviceSecondaryInfo": "Detalle do dispositivo",
     "deviceIdentifier": "Identificador",

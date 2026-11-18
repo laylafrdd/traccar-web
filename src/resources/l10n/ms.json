@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Memuatkan...",
     "sharedHide": "Hide",
     "sharedSave": "Simpan",
@@ -237,6 +237,7 @@
     "devicesAndState": "Peranti dan State",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Peranti",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "IMEI/ID",

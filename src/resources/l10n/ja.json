@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "読み込み中...",
     "sharedHide": "非表示",
     "sharedSave": "保存",
@@ -237,6 +237,7 @@
     "devicesAndState": "デバイスと状態",
     "deviceSelected": "選択したデバイス",
     "deviceTitle": "デバイス",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "デバイスのタイトル",
     "deviceSecondaryInfo": "デバイスの詳細",
     "deviceIdentifier": "ID",

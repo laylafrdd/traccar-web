@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Laddar...",
     "sharedHide": "Göm",
     "sharedSave": "Spara",
@@ -237,6 +237,7 @@
     "devicesAndState": "Enhet och tillstånd",
     "deviceSelected": "Vald enhet",
     "deviceTitle": "Enhet",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Enhetens titel",
     "deviceSecondaryInfo": "Enhetsdetalj",
     "deviceIdentifier": "Identifierare",

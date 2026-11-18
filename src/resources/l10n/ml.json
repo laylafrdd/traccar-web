@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "ലോഡുചെയ്യുന്നു ..",
     "sharedHide": "മറയ്ക്കുക",
     "sharedSave": "സേവ്",
@@ -237,6 +237,7 @@
     "devicesAndState": "സാധനങ്ങളിന് നില ",
     "deviceSelected": "Selected Device",
     "deviceTitle": "സാധനങ്ങളിന് ",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "ഐഡന്റിഫയർ",

@@ -50,7 +50,7 @@ const useStyles = makeStyles()((theme) => ({
     fontSize: '0.9rem',
     fontWeight: 400,
     color: theme.palette.text.secondary,
-    marginTop: theme.spacing(1),
+    marginTop: theme.spacing(1),  
     fontFamily: "'Poppins', sans-serif",
     letterSpacing: '0.01em',
     maxWidth: '800px',

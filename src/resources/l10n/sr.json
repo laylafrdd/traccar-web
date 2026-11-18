@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Učitavanje...",
     "sharedHide": "Sakrij",
     "sharedSave": "Sačuvaj",
@@ -237,6 +237,7 @@
     "devicesAndState": "Uređaji i Stanje ",
     "deviceSelected": "Izabrani uređaj",
     "deviceTitle": "Uređaji",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Naziv uređaja",
     "deviceSecondaryInfo": "Detalji uređaj",
     "deviceIdentifier": "Identifikator",

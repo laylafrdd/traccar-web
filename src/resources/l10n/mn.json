@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Ачааллаж байна...",
     "sharedHide": "Нуух",
     "sharedSave": "Хадгалах",
@@ -237,6 +237,7 @@
     "devicesAndState": "Devices and State",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Төхөөрөмжүүд",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Identifier",

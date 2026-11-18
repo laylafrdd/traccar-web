@@ -174,12 +174,14 @@ const GroupsPage = () => {
                   '& fieldset': { border: 'none' },
                 },
               }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: (theme) => theme.palette.text.secondary }} />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon sx={{ color: (theme) => theme.palette.text.secondary }} />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <Box sx={{ flexGrow: 1, display: { xs: 'none', sm: 'block' } }} />

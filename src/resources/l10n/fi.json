@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Ladataan...",
     "sharedHide": "Piilota",
     "sharedSave": "Tallenna",
@@ -237,6 +237,7 @@
     "devicesAndState": "Laitteet ja Tilat",
     "deviceSelected": "Valitse laite",
     "deviceTitle": "Laitteet",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Laitteen nimi",
     "deviceSecondaryInfo": "Laitteen tiedot",
     "deviceIdentifier": "Tunniste",

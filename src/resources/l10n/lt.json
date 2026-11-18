@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Kraunasi..",
     "sharedHide": "Paslėpti",
     "sharedSave": "Išsaugoti",
@@ -237,6 +237,7 @@
     "devicesAndState": "Prietaisai ir Statusas",
     "deviceSelected": "Pasirinktas įrenginys",
     "deviceTitle": "Prietaisai",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Įrenginio antraštė",
     "deviceSecondaryInfo": "Įrenginio aprašymas",
     "deviceIdentifier": "Identifikacinis kodas",

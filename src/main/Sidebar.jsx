@@ -28,15 +28,17 @@ const useStyles = makeStyles()((theme) => ({
       boxSizing: 'border-box',
       borderRight: `1px solid ${theme.palette.divider}`,
       backgroundColor: theme.palette.background.paper,
-      marginTop: '70px',
+      top: '70px',
       height: 'calc(100% - 70px)',
       display: 'flex',
       flexDirection: 'column',
+      overflowY: 'auto',
+      overflowX: 'hidden',
     },
   },
   list: {
-    flex: 1,
     paddingTop: '16px',
+    paddingBottom: '16px',
   },
   sectionHeader: {
     padding: '24px 20px 8px 20px',
@@ -92,7 +94,7 @@ const useStyles = makeStyles()((theme) => ({
     borderRadius: '4px',
     fontWeight: 400,
     fontFamily: 'Poppins',
-    margin: '-8px -5px',
+    margin: 0,
     transition: 'all 0.3s ease',
     '&.Mui-selected': {
       backgroundColor: 'transparent',
@@ -194,8 +196,8 @@ const Sidebar = () => {
     <Drawer variant="permanent" className={classes.drawer}>
       <Typography className={classes.sectionHeader}>{t('navigationGeneral')}</Typography>
       <List className={classes.list}>
-        {menuItems.map((item) => (
-          <React.Fragment key={item.text}>
+        {menuItems.map((item, itemIndex) => (
+          <React.Fragment key={item.id || `${item.text}-${itemIndex}`}>
             <ListItem disablePadding className={classes.listItem}>
               <ListItemButton
                 className={classes.listButton}
@@ -252,20 +254,24 @@ const Sidebar = () => {
                 </ListItemIcon>
                 <ListItemText
                   primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: '0.7rem',
-                    fontWeight:
-                      location.pathname === item.path ||
-                      (location.pathname === '/' && item.id === 'map') ||
-                      (item.subItems &&
-                        location.pathname.startsWith('/reports') &&
-                        item.id === 'reports') ||
-                      (item.subItems &&
-                        location.pathname.startsWith('/settings') &&
-                        item.id === 'settings') ||
-                      (item.id === 'tasks' && location.pathname.startsWith('/tasks'))
-                        ? 600
-                        : 400,
+                  slotProps={{
+                    primary: {
+                      sx: {
+                        fontSize: '0.8rem',
+                        fontWeight:
+                          location.pathname === item.path ||
+                          (location.pathname === '/' && item.id === 'map') ||
+                          (item.subItems &&
+                            location.pathname.startsWith('/reports') &&
+                            item.id === 'reports') ||
+                          (item.subItems &&
+                            location.pathname.startsWith('/settings') &&
+                            item.id === 'settings') ||
+                          (item.id === 'tasks' && location.pathname.startsWith('/tasks'))
+                            ? 600
+                            : 400,
+                      },
+                    },
                   }}
                 />
                 {item.subItems &&
@@ -284,8 +290,12 @@ const Sidebar = () => {
                 unmountOnExit
               >
                 <List component="div" disablePadding>
-                  {item.subItems.map((subItem) => (
-                    <ListItem key={subItem.text} disablePadding className={classes.listItem}>
+                  {item.subItems.map((subItem, subIndex) => (
+                    <ListItem
+                      key={`${subItem.path || subItem.text}-${subIndex}`}
+                      disablePadding
+                      className={classes.listItem}
+                    >
                       <ListItemButton
                         className={classes.subListButton}
                         selected={location.pathname === subItem.path}
@@ -314,9 +324,17 @@ const Sidebar = () => {
                         </ListItemIcon>
                         <ListItemText
                           primary={subItem.text}
-                          primaryTypographyProps={{
-                            fontSize: '0.65rem',
-                            fontWeight: location.pathname === subItem.path ? 600 : 400,
+                          slotProps={{
+                            primary: {
+                              sx: {
+                                fontSize: '0.75rem',
+                                fontWeight: location.pathname === subItem.path ? 600 : 400,
+                                whiteSpace: 'normal',
+                                overflow: 'visible',
+                                textOverflow: 'clip',
+                                lineHeight: 1.3,
+                              },
+                            },
                           }}
                         />
                       </ListItemButton>

@@ -146,6 +146,7 @@ const DriverDialog = ({ open, driverId, onClose, onSaved }) => {
             {/* Required Section */}
             <Box>
               <Typography
+                component="div"
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.75rem',

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import maplibregl from 'maplibre-gl';
 import { map } from '../core/MapView';
+import { hasValidCoordinates } from '../core/mapUtil';
 import StatusCard from '../../common/components/StatusCard';
 import { devicesActions } from '../../store';
 
@@ -20,13 +21,7 @@ const MapStatusCard = () => {
   const popupRef = useRef(null);
 
   useEffect(() => {
-    if (
-      selectedDeviceId &&
-      selectedPosition &&
-      selectedPosition.latitude !== null &&
-      selectedPosition.longitude !== null &&
-      desktop
-    ) {
+    if (selectedDeviceId && selectedPosition && hasValidCoordinates(selectedPosition) && desktop) {
       if (!popupRef.current) {
         popupRef.current = new maplibregl.Popup({
           closeButton: true,
@@ -38,11 +33,7 @@ const MapStatusCard = () => {
         });
       }
 
-      if (
-        popupRef.current &&
-        selectedPosition.latitude !== null &&
-        selectedPosition.longitude !== null
-      ) {
+      if (popupRef.current && hasValidCoordinates(selectedPosition)) {
         popupRef.current.setLngLat([selectedPosition.longitude, selectedPosition.latitude]);
         popupRef.current.setDOMContent(container);
         popupRef.current.on('close', () => dispatch(devicesActions.selectId(null)));
@@ -62,24 +53,13 @@ const MapStatusCard = () => {
 
   // Update position if device moves
   useEffect(() => {
-    if (
-      popupRef.current &&
-      selectedPosition &&
-      selectedPosition.latitude !== null &&
-      selectedPosition.longitude !== null &&
-      desktop
-    ) {
+    if (popupRef.current && selectedPosition && hasValidCoordinates(selectedPosition) && desktop) {
       popupRef.current.setLngLat([selectedPosition.longitude, selectedPosition.latitude]);
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- deliberately re-run only on coordinate/desktop changes, not on every selectedPosition object identity change
   }, [selectedPosition?.latitude, selectedPosition?.longitude, desktop]);
 
-  if (
-    !selectedDeviceId ||
-    !selectedPosition ||
-    selectedPosition.latitude === null ||
-    selectedPosition.longitude === null
-  ) {
+  if (!selectedDeviceId || !selectedPosition || !hasValidCoordinates(selectedPosition)) {
     return null;
   }
 

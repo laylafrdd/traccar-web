@@ -103,7 +103,13 @@ const AddAttributeDialog = ({ open, onResult, definitions }) => {
             <TextField
               {...params}
               label={t('sharedAttribute')}
-              InputLabelProps={{ sx: { fontFamily: 'Poppins', fontSize: '0.9rem' } }}
+              slotProps={{
+                ...params.slotProps,
+                inputLabel: {
+                  ...params.slotProps?.inputLabel,
+                  sx: { fontFamily: 'Poppins', fontSize: '0.9rem' },
+                },
+              }}
               inputProps={{
                 ...params.inputProps,
                 sx: { fontFamily: 'Poppins', fontSize: '0.9rem' },

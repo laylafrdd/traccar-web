@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Laadimine...",
     "sharedHide": "Peida",
     "sharedSave": "Salvesta",
@@ -237,6 +237,7 @@
     "devicesAndState": "Seadmed ja olek",
     "deviceSelected": "Valitud seade",
     "deviceTitle": "Seadmed",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Seadme nimetus",
     "deviceSecondaryInfo": "Seadme detail",
     "deviceIdentifier": "Identifikaator",

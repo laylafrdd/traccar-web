@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Yükleniyor...",
     "sharedHide": "Gizle",
     "sharedSave": "Kaydet",
@@ -237,6 +237,7 @@
     "devicesAndState": "Cihazlar ve Bölge",
     "deviceSelected": "Seçilen Cihaz",
     "deviceTitle": "Cihazlar",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Cihaz Başlığı",
     "deviceSecondaryInfo": "Cihaz Detayı",
     "deviceIdentifier": "Kimlik",

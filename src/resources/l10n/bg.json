@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Зареждане...",
     "sharedHide": "Скрий",
     "sharedSave": "Запази",
@@ -237,6 +237,7 @@
     "devicesAndState": "Устройства и състояние",
     "deviceSelected": "Selected Device",
     "deviceTitle": "Обекти",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Идентификатор",

@@ -174,6 +174,7 @@ const SharePage = () => {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <Box>
                 <Typography
+                  component="div"
                   sx={{
                     fontWeight: 700,
                     fontSize: '0.75rem',
@@ -218,16 +219,18 @@ const SharePage = () => {
                     type="date"
                     value={expiration}
                     onChange={(e) => setExpiration(e.target.value)}
-                    InputLabelProps={{ shrink: true }}
+                    slotProps={{
+                      inputLabel: { shrink: true },
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <EventIcon fontSize="small" color="action" />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
                     sx={{
                       '& .MuiOutlinedInput-root': { borderRadius: '14px', fontFamily: 'Poppins' },
-                    }}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <EventIcon fontSize="small" color="action" />
-                        </InputAdornment>
-                      ),
                     }}
                   />
 
@@ -264,6 +267,7 @@ const SharePage = () => {
               {link && (
                 <Box>
                   <Typography
+                    component="div"
                     sx={{
                       fontWeight: 700,
                       fontSize: '0.75rem',
@@ -297,28 +301,30 @@ const SharePage = () => {
                         fontSize: '0.85rem',
                       },
                     }}
-                    InputProps={{
-                      readOnly: true,
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <LinkIcon fontSize="small" sx={{ color: '#129661' }} />
-                        </InputAdornment>
-                      ),
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <Tooltip title={t('sharedCopy')}>
-                            <IconButton
-                              onClick={handleCopy}
-                              sx={{
-                                color: '#129661',
-                                '&:hover': { backgroundColor: 'rgba(18, 150, 97, 0.1)' },
-                              }}
-                            >
-                              <ContentCopyIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        readOnly: true,
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <LinkIcon fontSize="small" sx={{ color: '#129661' }} />
+                          </InputAdornment>
+                        ),
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <Tooltip title={t('sharedCopy')}>
+                              <IconButton
+                                onClick={handleCopy}
+                                sx={{
+                                  color: '#129661',
+                                  '&:hover': { backgroundColor: 'rgba(18, 150, 97, 0.1)' },
+                                }}
+                              >
+                                <ContentCopyIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </InputAdornment>
+                        ),
+                      },
                     }}
                   />
                 </Box>

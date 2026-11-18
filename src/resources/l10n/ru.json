@@ -1,4 +1,4 @@
-{
+﻿{
     "sharedLoading": "Загрузка...",
     "sharedHide": "Скрыть",
     "sharedSave": "Сохранить",
@@ -237,6 +237,7 @@
     "devicesAndState": "Устройства и состояния",
     "deviceSelected": "Выбранное устройство",
     "deviceTitle": "Устройства",
+    "deviceShare": "Device Sharing",
     "devicePrimaryInfo": "Название устройства",
     "deviceSecondaryInfo": "Детали устройства",
     "deviceIdentifier": "Идентификатор",
