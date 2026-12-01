@@ -15,7 +15,7 @@ const ServerProvider = ({ children }) => {
   useAsyncTask(
     async ({ signal }) => {
       if (!error) {
-        try {
+        try { 
           const response = await fetch('/api/server', { signal });
           if (response.ok) {
             dispatch(sessionActions.updateServer(await response.json()));

@@ -62,7 +62,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
   },
   card: {
     pointerEvents: 'auto',
-    width: 340,
+    width: isPopup ? 280 : 340,
     maxWidth: '90vw',
     [theme.breakpoints.down('md')]: {
       width: '100%',
@@ -77,7 +77,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
   header: {
     background: 'linear-gradient(135deg, #0F4F48 0%, #1a7d56 100%)',
     color: '#ffffff',
-    padding: theme.spacing(1.5, 2),
+    padding: isPopup ? theme.spacing(1, 1.5) : theme.spacing(1.5, 2),
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -89,19 +89,19 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
   },
   deviceName: {
     fontWeight: 600,
-    fontSize: '0.9rem',
+    fontSize: isPopup ? '0.8rem' : '0.9rem',
     letterSpacing: '0.02em',
   },
   deviceUniqueId: {
-    fontSize: '0.65rem',
+    fontSize: isPopup ? '0.6rem' : '0.65rem',
     opacity: 0.8,
   },
   content: {
-    padding: theme.spacing(1.5),
+    padding: isPopup ? theme.spacing(1) : theme.spacing(1.5),
     display: 'flex',
     flexDirection: 'column',
-    gap: theme.spacing(1.2),
-    maxHeight: '65vh',
+    gap: isPopup ? theme.spacing(0.8) : theme.spacing(1.2),
+    maxHeight: isPopup ? '55vh' : '65vh',
     overflowY: 'auto',
     backgroundColor: '#ffffff',
     '&::-webkit-scrollbar': {
@@ -121,7 +121,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
   statusBlock: {
     border: '1px solid #e8ecea',
     borderRadius: '12px',
-    padding: theme.spacing(1.5, 2),
+    padding: isPopup ? theme.spacing(1, 1.5) : theme.spacing(1.5, 2),
     backgroundColor: '#ffffff',
     display: 'flex',
     flexDirection: 'column',
@@ -138,7 +138,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
     gap: '6px',
     fontWeight: 700,
     color: '#1a2b23',
-    fontSize: '0.85rem',
+    fontSize: isPopup ? '0.75rem' : '0.85rem',
   },
   statusValue: {
     color: '#129661',
@@ -158,10 +158,10 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
   gridContainer: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, 1fr)',
-    gap: theme.spacing(1.2),
+    gap: isPopup ? theme.spacing(0.8) : theme.spacing(1.2),
   },
   gridCard: {
-    padding: theme.spacing(1.5),
+    padding: isPopup ? theme.spacing(1) : theme.spacing(1.5),
     border: '1px solid #e8ecea',
     borderRadius: '12px',
     backgroundColor: '#fafcfb',
@@ -173,14 +173,14 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    fontSize: '0.65rem',
+    fontSize: isPopup ? '0.6rem' : '0.65rem',
     fontWeight: 600,
     color: '#889a92',
     textTransform: 'uppercase',
     letterSpacing: '0.06em',
   },
   gridValue: {
-    fontSize: '1.1rem',
+    fontSize: isPopup ? '0.95rem' : '1.1rem',
     fontWeight: 700,
     color: '#1a2b23',
   },
@@ -193,14 +193,14 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
   infoBlock: {
     border: '1px solid #e8ecea',
     borderRadius: '12px',
-    padding: theme.spacing(1.5, 2),
+    padding: isPopup ? theme.spacing(1, 1.5) : theme.spacing(1.5, 2),
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(0.5),
     backgroundColor: '#ffffff',
   },
   infoTitle: {
-    fontSize: '0.7rem',
+    fontSize: isPopup ? '0.65rem' : '0.7rem',
     fontWeight: 700,
     color: '#0F4F48',
     textTransform: 'uppercase',
@@ -215,11 +215,11 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
     padding: '2px 0',
   },
   infoLabel: {
-    fontSize: '0.8rem',
+    fontSize: isPopup ? '0.75rem' : '0.8rem',
     color: '#6b7c74',
   },
   infoValue: {
-    fontSize: '0.8rem',
+    fontSize: isPopup ? '0.75rem' : '0.8rem',
     fontWeight: 600,
     color: '#1a2b23',
     textAlign: 'right',
@@ -228,7 +228,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
     background: 'linear-gradient(135deg, #0F4F48 0%, #1a7d56 100%)',
     display: 'flex',
     justifyContent: 'space-around',
-    padding: theme.spacing(1.2, 0),
+    padding: isPopup ? theme.spacing(0.8, 0) : theme.spacing(1.2, 0),
     borderTop: 'none',
     gap: '4px',
   },
@@ -238,7 +238,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
     flexDirection: 'column',
     gap: '3px',
     minWidth: 'auto',
-    padding: theme.spacing(0.8, 1),
+    padding: isPopup ? theme.spacing(0.6, 0.8) : theme.spacing(0.8, 1),
     borderRadius: '8px',
     '& .MuiButton-startIcon': {
       margin: 0,
@@ -248,7 +248,7 @@ const useStyles = makeStyles()((theme, { desktopPadding, isPopup }) => ({
     },
   },
   footerText: {
-    fontSize: '0.6rem',
+    fontSize: isPopup ? '0.55rem' : '0.6rem',
     fontWeight: 600,
     textTransform: 'uppercase',
     letterSpacing: '0.04em',

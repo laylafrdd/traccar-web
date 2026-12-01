@@ -5,26 +5,6 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig(() => ({
-  // server: {
-  //   port: 3000,
-  //   proxy: {
-  //     '/api/socket': {
-  //       target: 'wss://autotrack.puragroup.com',
-  //       ws: true,
-  //       changeOrigin: true,
-  //       secure: true,
-  //     },
-  //     '/api': {
-  //       target: 'https://autotrack.puragroup.com',
-  //       changeOrigin: true,
-  //       secure: false,
-  //       headers: {
-  //         Connection: 'keep-alive',
-  //       },
-  //     },
-  //   },
-  // },
-
   server: {
     port: 3000,
     proxy: {
@@ -34,7 +14,7 @@ export default defineConfig(() => ({
         changeOrigin: true,
         secure: true,
       },
-      '/api' : {
+      '/api': {
         target: 'http://192.168.0.140:5000',
         changeOrigin: true,
         secure: false,
@@ -44,6 +24,26 @@ export default defineConfig(() => ({
       },
     },
   },
+
+  // server: {
+  //   port: 3000,
+  //   proxy: {
+  //     '/api/socket': {
+  //       target: 'ws://192.168.0.140:5000',
+  //       ws: true,
+  //       changeOrigin: true,
+  //       secure: true,
+  //     },
+  //     '/api' : {
+  //       target: 'http://192.168.0.140:5000',
+  //       changeOrigin: true,
+  //       secure: false,
+  //       headers: {
+  //         Connection: 'keep-alive',
+  //       },
+  //     },
+  //   },
+  // },
 
   
   esbuild: {
