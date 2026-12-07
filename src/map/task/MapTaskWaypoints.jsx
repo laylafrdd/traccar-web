@@ -27,19 +27,30 @@ const MapTaskWaypoints = ({ waypoints }) => {
 
     map.addLayer({
       id,
+      type: 'circle',
+      source: id,
+      paint: {
+        'circle-radius': 11,
+        'circle-color': ['get', 'color'],
+        'circle-stroke-width': 2,
+        'circle-stroke-color': '#ffffff',
+      },
+    });
+
+    map.addLayer({
+      id: `${id}-label`,
       type: 'symbol',
       source: id,
       layout: {
-        'icon-image': 'background',
-        'icon-size': 0,
         'text-font': findFonts(map),
         'text-size': 12,
         'text-field': ['get', 'label'],
         'text-allow-overlap': true,
+        'text-ignore-placement': true,
         'text-anchor': 'center',
       },
       paint: {
-        'text-color': ['get', 'color'],
+        'text-color': '#ffffff',
       },
     });
 
@@ -52,6 +63,7 @@ const MapTaskWaypoints = ({ waypoints }) => {
       map.off('mouseleave', id, onMouseLeave);
       map.off('click', id, onClick);
 
+      if (map.getLayer(`${id}-label`)) map.removeLayer(`${id}-label`);
       if (map.getLayer(id)) map.removeLayer(id);
       if (map.getSource(id)) map.removeSource(id);
     };
