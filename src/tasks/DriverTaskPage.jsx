@@ -219,9 +219,11 @@ const DriverTaskPage = () => {
           setView(data);
           setPhase('ready');
           setOffline(false);
-        } else {
+        } else if (response.status === 404) {
           setPhase('invalid');
           setOffline(false);
+        } else {
+          setOffline(true);
         }
       } catch {
         if (!signal.aborted) {

@@ -81,6 +81,14 @@ export const taskProgress = (stops) => {
 export const stopDisplayLabel = (stop, index, t) =>
   stop.label.trim() || fillTemplate(t('taskStopNumber'), { n: index + 1 });
 
+let lastStopKey = 0;
+
+// Client-only React key for a draft stop; draftToPayload never serializes it.
+const withKey = (stop) => {
+  lastStopKey += 1;
+  return { ...stop, key: lastStopKey };
+};
+
 export const newDraft = (deviceId) => ({
   taskId: null,
   status: 'PENDING',
@@ -96,7 +104,7 @@ export const draftFromTask = (task) => ({
   name: task.name,
   deviceId: task.deviceId,
   reachRadius: String(task.reachRadius),
-  stops: parseTaskStops(task),
+  stops: parseTaskStops(task).map(withKey),
 });
 
 export const lockedStopCount = (draft) =>
@@ -111,7 +119,7 @@ export const appendStop = (draft, latitude, longitude) => {
   }
   return {
     ...draft,
-    stops: [...draft.stops, { latitude, longitude, label: '', note: '', reached: false }],
+    stops: [...draft.stops, withKey({ latitude, longitude, label: '', note: '', reached: false })],
   };
 };
 
@@ -189,6 +197,9 @@ export const validateDraft = (draft) => {
   }
   return null;
 };
+
+export const visibleError = (error, touched, attempted) =>
+  error && (attempted || touched[error.field]) ? error : null;
 
 export const draftToPayload = (draft) => ({
   name: draft.name.trim(),

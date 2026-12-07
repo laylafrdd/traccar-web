@@ -24,6 +24,7 @@ import {
   taskProgress,
   updateStop,
   validateDraft,
+  visibleError,
   whatsappUrl,
 } from './taskModel.js';
 
@@ -211,14 +212,35 @@ describe('drafts', () => {
       waypoints: JSON.stringify([{ latitude: 1, longitude: 2, label: 'A' }]),
       waypointStatus: JSON.stringify([{ reached: true }]),
     });
-    assert.deepEqual(d, {
+    const { stops, ...rest } = d;
+    assert.deepEqual(rest, {
       taskId: 3,
       status: 'IN_PROGRESS',
       name: 'Trip',
       deviceId: 9,
       reachRadius: '50',
-      stops: [{ latitude: 1, longitude: 2, label: 'A', note: '', reached: true }],
     });
+    const [{ key, ...first }] = stops;
+    assert.notEqual(key, undefined);
+    assert.deepEqual(first, { latitude: 1, longitude: 2, label: 'A', note: '', reached: true });
+  });
+
+  test('draft stops get distinct client keys', () => {
+    const d = draftFromTask({
+      id: 3,
+      status: 'PENDING',
+      name: 'Trip',
+      deviceId: 9,
+      reachRadius: 50,
+      waypoints: JSON.stringify([
+        { latitude: 1, longitude: 2 },
+        { latitude: 1, longitude: 2 },
+      ]),
+    });
+    const appended = appendStop(appendStop(d, 1, 2), 1, 2);
+    const keys = appended.stops.map((s) => s.key);
+    assert.equal(new Set(keys).size, 4);
+    assert.ok(keys.every((key) => key !== undefined));
   });
 
   test('lockedStopCount only applies while in progress', () => {
@@ -232,9 +254,9 @@ describe('draft ops', () => {
     const d = draft({ stops: [] });
     const next = appendStop(d, 1.5, 2.5);
     assert.notEqual(next, d);
-    assert.deepEqual(next.stops, [
-      { latitude: 1.5, longitude: 2.5, label: '', note: '', reached: false },
-    ]);
+    const [{ key, ...added }] = next.stops;
+    assert.notEqual(key, undefined);
+    assert.deepEqual(added, { latitude: 1.5, longitude: 2.5, label: '', note: '', reached: false });
     assert.deepEqual(d.stops, []);
   });
 
@@ -243,11 +265,21 @@ describe('draft ops', () => {
     assert.equal(appendStop(d, 1, 2), d);
   });
 
-  test('moveStop reorders', () => {
-    const d = draft();
+  test('moveStop reorders, keys travel with their stops', () => {
+    const d = draft({
+      stops: [
+        stop({ label: 'A', key: 1 }),
+        stop({ label: 'B', key: 2 }),
+        stop({ label: 'C', key: 3 }),
+      ],
+    });
     assert.deepEqual(
-      moveStop(d, 0, 2).stops.map((s) => s.label),
-      ['B', 'C', 'A'],
+      moveStop(d, 0, 2).stops.map((s) => [s.label, s.key]),
+      [
+        ['B', 2],
+        ['C', 3],
+        ['A', 1],
+      ],
     );
   });
 
@@ -345,6 +377,24 @@ describe('validateDraft', () => {
   });
 });
 
+describe('visibleError', () => {
+  const nameError = { field: 'name', key: 'taskNameRequired', values: {} };
+
+  test('hidden until the field is touched', () => {
+    assert.equal(visibleError(nameError, {}, false), null);
+    assert.equal(visibleError(nameError, { reachRadius: true }, false), null);
+    assert.equal(visibleError(nameError, { name: true }, false), nameError);
+  });
+
+  test('shown for any field after a save attempt', () => {
+    assert.equal(visibleError(nameError, {}, true), nameError);
+  });
+
+  test('no error stays null', () => {
+    assert.equal(visibleError(null, { name: true }, true), null);
+  });
+});
+
 describe('draftToPayload', () => {
   test('trims and omits blank label/note', () => {
     const payload = draftToPayload(
@@ -352,8 +402,8 @@ describe('draftToPayload', () => {
         name: '  Trip ',
         reachRadius: '75',
         stops: [
-          stop({ label: ' A ', note: ' n ', reached: true }),
-          stop({ latitude: 3, longitude: 4, label: '  ', note: '' }),
+          stop({ label: ' A ', note: ' n ', reached: true, key: 11 }),
+          stop({ latitude: 3, longitude: 4, label: '  ', note: '', key: 12 }),
         ],
       }),
     );

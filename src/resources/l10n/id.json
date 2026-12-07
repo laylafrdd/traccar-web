@@ -715,7 +715,6 @@
     "taskStart": "Mulai tugas",
     "taskComplete": "Selesaikan tugas",
     "taskCancel": "Batalkan tugas",
-    "taskReadOnly": "Tugas ini sudah selesai dan tidak dapat diubah",
     "taskNoPosition": "Belum ada posisi kendaraan",
     "taskDriverLink": "Tautan pengemudi",
     "taskCopyLink": "Salin tautan",

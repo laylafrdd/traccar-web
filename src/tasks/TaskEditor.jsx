@@ -31,13 +31,14 @@ import {
   removeStop,
   updateStop,
   validateDraft,
+  visibleError,
 } from './taskModel';
 import { taskDeviceValue } from './taskDeviceValue';
 import { taskGradient } from './taskTheme';
 
 const font = "'Poppins', sans-serif";
 
-const StopEditorRow = ({ stop, index, count, locked, draft, onChange, t }) => (
+const StopEditorRow = ({ stop, index, count, locked, draft, onChange, onTouched, t }) => (
   <Paper
     component="li"
     variant="outlined"
@@ -75,6 +76,7 @@ const StopEditorRow = ({ stop, index, count, locked, draft, onChange, t }) => (
         required={!locked}
         disabled={locked}
         onChange={(event) => onChange(updateStop(draft, index, { label: event.target.value }))}
+        onBlur={onTouched}
         slotProps={{ htmlInput: { maxLength: MAX_LABEL_LENGTH } }}
       />
       <TextField
@@ -86,6 +88,7 @@ const StopEditorRow = ({ stop, index, count, locked, draft, onChange, t }) => (
         maxRows={4}
         disabled={locked}
         onChange={(event) => onChange(updateStop(draft, index, { note: event.target.value }))}
+        onBlur={onTouched}
         slotProps={{ htmlInput: { maxLength: MAX_NOTE_LENGTH } }}
       />
       <Typography color="textSecondary" sx={{ fontFamily: font, fontSize: '0.7rem' }}>
@@ -134,15 +137,20 @@ const StopEditorRow = ({ stop, index, count, locked, draft, onChange, t }) => (
 const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
   const t = useTranslation();
   const [saving, setSaving] = useState(false);
+  const [touched, setTouched] = useState({});
+  const [attempted, setAttempted] = useState(false);
 
   const deviceList = useMemo(() => Object.values(devices), [devices]);
   const error = validateDraft(draft);
+  const shownError = visibleError(error, touched, attempted);
   const locked = lockedStopCount(draft);
 
-  const errorText = (field) =>
-    error?.field === field ? fillTemplate(t(error.key), error.values) : undefined;
+  const touch = (field) => () => setTouched((current) => ({ ...current, [field]: true }));
 
-  const handleSave = useCatch(async () => {
+  const errorText = (field) =>
+    shownError?.field === field ? fillTemplate(t(shownError.key), shownError.values) : undefined;
+
+  const save = useCatch(async () => {
     setSaving(true);
     try {
       const payload = draftToPayload(draft);
@@ -159,6 +167,13 @@ const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
       setSaving(false);
     }
   });
+
+  const handleSave = () => {
+    setAttempted(true);
+    if (!error) {
+      save();
+    }
+  };
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
@@ -182,6 +197,7 @@ const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
           value={draft.name}
           required
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
+          onBlur={touch('name')}
           error={!!errorText('name')}
           helperText={errorText('name')}
           slotProps={{ htmlInput: { maxLength: MAX_NAME_LENGTH } }}
@@ -194,6 +210,7 @@ const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
             value={taskDeviceValue(draft.deviceId, deviceList)}
             disabled={!!draft.taskId}
             onChange={(event) => onChange({ ...draft, deviceId: event.target.value })}
+            onBlur={touch('deviceId')}
           >
             {deviceList.map((device) => (
               <MenuItem key={device.id} value={device.id}>
@@ -211,6 +228,7 @@ const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
           value={draft.reachRadius}
           required
           onChange={(event) => onChange({ ...draft, reachRadius: event.target.value })}
+          onBlur={touch('reachRadius')}
           error={!!errorText('reachRadius')}
           helperText={errorText('reachRadius')}
           slotProps={{ htmlInput: { min: 1 } }}
@@ -232,13 +250,14 @@ const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
           >
             {draft.stops.map((stop, index) => (
               <StopEditorRow
-                key={index}
+                key={stop.key}
                 stop={stop}
                 index={index}
                 count={draft.stops.length}
                 locked={index < locked}
                 draft={draft}
                 onChange={onChange}
+                onTouched={touch('stops')}
                 t={t}
               />
             ))}
@@ -265,13 +284,13 @@ const TaskEditor = ({ draft, onChange, devices, onCancel, onSaved }) => {
         </Button>
         <Button
           variant="contained"
-          disabled={!!error || saving}
+          disabled={(attempted && !!error) || saving}
           onClick={handleSave}
           sx={{
             textTransform: 'none',
             fontFamily: font,
             borderRadius: '10px',
-            background: error || saving ? undefined : taskGradient,
+            background: (attempted && error) || saving ? undefined : taskGradient,
           }}
         >
           {t('sharedSave')}

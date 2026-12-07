@@ -54,9 +54,20 @@ const TaskLinkMenu = ({ task, onTaskUpdated }) => {
 
   const handleWhatsapp = useCatch(async () => {
     setAnchorEl(null);
-    const url = driverLinkUrl(window.location.origin, await ensureToken());
-    const text = fillTemplate(t('taskWhatsappMessage'), { name: task.name, url });
-    window.open(whatsappUrl(text), '_blank', 'noopener,noreferrer');
+    // Opened before any await so the popup keeps the click's user activation.
+    const popup = window.open('', '_blank');
+    if (!popup) {
+      return;
+    }
+    popup.opener = null;
+    try {
+      const url = driverLinkUrl(window.location.origin, await ensureToken());
+      const text = fillTemplate(t('taskWhatsappMessage'), { name: task.name, url });
+      popup.location.href = whatsappUrl(text);
+    } catch (error) {
+      popup.close();
+      throw error;
+    }
   });
 
   const handleRegenerate = useCatch(async () => {

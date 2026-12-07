@@ -719,7 +719,6 @@
     "taskStart": "Start task",
     "taskComplete": "Complete task",
     "taskCancel": "Cancel task",
-    "taskReadOnly": "This task is finished and can no longer be edited",
     "taskNoPosition": "No vehicle position yet",
     "taskDriverLink": "Driver link",
     "taskCopyLink": "Copy link",
