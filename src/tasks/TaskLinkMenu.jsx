@@ -57,7 +57,7 @@ const TaskLinkMenu = ({ task, onTaskUpdated }) => {
     // Opened before any await so the popup keeps the click's user activation.
     const popup = window.open('', '_blank');
     if (!popup) {
-      return;
+      throw new Error(t('taskPopupBlocked'));
     }
     popup.opener = null;
     try {

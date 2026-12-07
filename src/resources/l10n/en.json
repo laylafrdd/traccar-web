@@ -734,5 +734,6 @@
     "taskCancelledMessage": "This trip was cancelled",
     "taskLinkInvalid": "This link is not valid",
     "taskAutoRefresh": "Updates automatically every 30 seconds",
-    "taskOffline": "Cannot reach the server, retrying"
+    "taskOffline": "Cannot reach the server, retrying",
+    "taskPopupBlocked": "Popup was blocked. Allow popups for this site or use Copy link."
 }

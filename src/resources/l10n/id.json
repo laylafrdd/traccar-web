@@ -730,5 +730,6 @@
     "taskCancelledMessage": "Perjalanan ini dibatalkan",
     "taskLinkInvalid": "Tautan ini tidak valid",
     "taskAutoRefresh": "Diperbarui otomatis setiap 30 detik",
-    "taskOffline": "Tidak dapat terhubung ke server, mencoba lagi"
+    "taskOffline": "Tidak dapat terhubung ke server, mencoba lagi",
+    "taskPopupBlocked": "Popup diblokir. Izinkan popup untuk situs ini atau gunakan Salin tautan."
 }
