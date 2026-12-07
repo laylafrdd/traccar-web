@@ -217,6 +217,7 @@ const TasksPage = () => {
             onCancel={(id) => runAction(id, 'cancel')}
             onEdit={handleEdit}
             onRemoved={(id) => dispatch(tasksActions.remove(id))}
+            onTaskUpdated={(updated) => dispatch(tasksActions.update([updated]))}
           />
         ))
       )}

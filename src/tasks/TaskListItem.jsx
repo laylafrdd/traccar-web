@@ -16,6 +16,7 @@ import {
   stopDisplayLabel,
   taskProgress,
 } from './taskModel';
+import TaskLinkMenu from './TaskLinkMenu';
 import { taskGradient, taskStatusColors } from './taskTheme';
 
 const font = "'Poppins', sans-serif";
@@ -103,6 +104,7 @@ const TaskListItem = ({
   onCancel,
   onEdit,
   onRemoved,
+  onTaskUpdated,
 }) => {
   const t = useTranslation();
 
@@ -206,6 +208,7 @@ const TaskListItem = ({
             </IconButton>
           </Tooltip>
         )}
+        {!final && <TaskLinkMenu task={task} onTaskUpdated={onTaskUpdated} />}
         <Box sx={{ ml: 'auto' }}>
           <CollectionActions
             itemId={task.id}
