@@ -121,7 +121,6 @@ const Sidebar = () => {
   const manager = useManager();
   const readonly = useRestriction('readonly');
   const features = useFeatures();
-  const user = useSelector((state) => state.session.user);
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
 
   React.useEffect(() => {
@@ -163,7 +162,7 @@ const Sidebar = () => {
         ]
       : []),
     { text: t('navigationLiveMap'), icon: '/icon/live_maps.png', path: '/', id: 'map' },
-    ...(!readonly && user?.email === 'laylafrida59@gmail.com'
+    ...(!readonly
       ? [{ text: t('sharedTasks'), icon: '/icon/command.png', path: '/tasks', id: 'tasks' }]
       : []),
     ...(!readonly

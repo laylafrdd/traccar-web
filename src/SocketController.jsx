@@ -157,6 +157,9 @@ const SocketController = () => {
       if (data.tasks) {
         dispatch(tasksActions.update(data.tasks));
       }
+      if (data.removedTasks) {
+        data.removedTasks.forEach((id) => dispatch(tasksActions.remove(id)));
+      }
     };
   }, [clearReconnectTimeout, dispatch, navigate]);
 
