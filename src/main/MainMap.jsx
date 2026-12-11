@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useDispatch, useSelector } from 'react-redux';
-import MapViewComponent, { map } from '../map/core/MapView';
+import MapViewComponent from '../map/core/MapView';
 import MapSelectedDevice from '../map/main/MapSelectedDevice';
 import MapAccuracy from '../map/main/MapAccuracy';
 import MapGeofence from '../map/MapGeofence';
@@ -10,7 +10,7 @@ import MapCurrentLocation from '../map/MapCurrentLocation';
 import MapFullscreen from '../map/MapFullscreen';
 import PoiMap from '../map/main/PoiMap';
 import MapPadding from '../map/MapPadding';
-import { devicesActions, tasksActions } from '../store';
+import { devicesActions } from '../store';
 import MapDefaultCamera from '../map/main/MapDefaultCamera';
 import MapLiveRoutes from '../map/main/MapLiveRoutes';
 import MapPositions from '../map/MapPositions';
@@ -20,8 +20,6 @@ import MapGeocoder from '../map/control/MapGeocoder';
 import MapScale from '../map/MapScale';
 import MapRuler from '../map/control/MapRuler';
 import MapNotification from '../map/control/MapNotification';
-import MapTaskWaypoints from '../map/task/MapTaskWaypoints';
-import MapTaskRoutePath from '../map/task/MapTaskRoutePath';
 import useFeatures from '../common/util/useFeatures';
 
 const MainMap = ({
@@ -41,8 +39,6 @@ const MainMap = ({
 
   const features = useFeatures();
 
-  const editMode = useSelector((state) => state.tasks.editMode);
-  const editingWaypoints = useSelector((state) => state.tasks.editingWaypoints);
   const [rulerActive, setRulerActive] = useState(false);
 
   const onMarkerClick = useCallback(
@@ -54,24 +50,6 @@ const MainMap = ({
 
   const positions = useSelector((state) => state.session.positions);
   const positionList = Object.values(positions);
-
-  useEffect(() => {
-    if (!editMode) return;
-
-    const handleMapClick = (e) => {
-      const newWaypoint = {
-        latitude: e.lngLat.lat,
-        longitude: e.lngLat.lng,
-        reached: false,
-      };
-      dispatch(tasksActions.addEditingWaypoint(newWaypoint));
-    };
-
-    map.on('click', handleMapClick);
-    return () => {
-      map.off('click', handleMapClick);
-    };
-  }, [editMode, dispatch]);
 
   return (
     <>
@@ -96,12 +74,6 @@ const MainMap = ({
         <MapSelectedDevice />
         {showStatusCard && <MapStatusCard />}
         <PoiMap />
-        {editMode && editingWaypoints.length > 0 && (
-          <>
-            <MapTaskRoutePath waypoints={editingWaypoints} color="#0F4F48" />
-            <MapTaskWaypoints waypoints={editingWaypoints} />
-          </>
-        )}
         <MapRuler positions={filteredPositions} onActiveChange={setRulerActive} />
         {!features.disableEvents && (
           <MapNotification enabled={eventsAvailable} onClick={onEventsClick} />

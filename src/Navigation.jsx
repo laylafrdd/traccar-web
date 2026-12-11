@@ -13,6 +13,7 @@ import fetchOrThrow from './common/util/fetchOrThrow';
 const OverviewPage = lazy(() => import('./main/OverviewPage'));
 const LandingPage = lazy(() => import('./login/LandingPage'));
 const TasksPage = lazy(() => import('./tasks/TasksPage'));
+const DriverTaskPage = lazy(() => import('./tasks/DriverTaskPage'));
 const CombinedReportPage = lazy(() => import('./reports/CombinedReportPage'));
 const PositionsReportPage = lazy(() => import('./reports/PositionsReportPage'));
 const ServerPage = lazy(() => import('./settings/ServerPage'));
@@ -131,6 +132,7 @@ const Navigation = () => {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/change-server" element={<ChangeServerPage />} />
+        <Route path="/driver/:token" element={<DriverTaskPage />} />
         <Route path="/" element={<App />}>
           <Route index element={user ? <MainPage /> : <LandingPage />} />
           <Route path="overview" element={<OverviewPage />} />

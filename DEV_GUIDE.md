@@ -21,9 +21,9 @@ Unlike the server fork (which is nearly all additive), this UI fork **reskins ma
 
 Two kinds of change — keep this section current:
 
-**A. New files (purely additive — these never conflict):** custom dashboard & nav (`login/LandingPage.jsx`, `main/OverviewPage.jsx`, `main/Sidebar.jsx`, `main/Header.jsx`, `main/DeviceListTable.jsx`, `main/AddDeviceModal.jsx`, `main/MapStats.jsx`, `main/OverviewStatusCard.jsx`), the **tasks feature** (`src/tasks/`, `store/tasks.js`, `map/task/`), `store/ui.js`, custom map controls (`map/legend/`, `map/switcher/`, `map/geocoder/`, `map/notification/`), custom settings dialogs (`settings/components/*Dialog.jsx`), autotrack branding (`index.html`, PWA manifest in `vite.config.js`, `public/logo.png`/`login.png`/`landingpage.png`/`icon/`), and the dev-proxy in `vite.config.js`.
+**A. New files (purely additive — these never conflict):** custom dashboard & nav (`login/LandingPage.jsx`, `main/OverviewPage.jsx`, `main/Sidebar.jsx`, `main/Header.jsx`, `main/DeviceListTable.jsx`, `main/AddDeviceModal.jsx`, `main/MapStats.jsx`, `main/OverviewStatusCard.jsx`), the **tasks feature** (`src/tasks/` — `TasksPage`, `TaskListItem`, `TaskEditor`, `TaskLinkMenu`, `DriverTaskPage`, `taskModel`, `taskTheme`; `store/tasks.js`; `map/task/` incl. `MapTaskStopPicker`; and the public, logged-out driver route `/driver/:token`), `store/ui.js`, custom map controls (`map/legend/`, `map/switcher/`, `map/geocoder/`, `map/notification/`), custom settings dialogs (`settings/components/*Dialog.jsx`), autotrack branding (`index.html`, PWA manifest in `vite.config.js`, `public/logo.png`/`login.png`/`landingpage.png`/`icon/`), and the dev-proxy in `vite.config.js`.
 
-**B. Reskinned upstream files (these DO conflict on upgrade):** ~90 files across `common/components`, `main/`, `map/`, `reports/`, `settings/`, plus `App.jsx`, `Navigation.jsx`, `theme/`, `l10n/`. This is where upstream-merge effort concentrates.
+**B. Reskinned upstream files (these DO conflict on upgrade):** ~90 files across `common/components`, `main/`, `map/`, `reports/`, `settings/`, plus `App.jsx`, `Navigation.jsx`, `theme/`, `l10n/`. This is where upstream-merge effort concentrates. Task-feature edits inside them: `SocketController.jsx` (`removedTasks` branch), `main/EventsDrawer.jsx` (task event detail line), `Navigation.jsx` (lazy `DriverTaskPage` + `/driver/:token` route outside `<App>`), `main/MainMap.jsx` (task leftovers removed), and the `task*`/`eventTask*` keys appended to `l10n/en.json` and `l10n/id.json`.
 
 ---
 
@@ -111,6 +111,7 @@ These build/lint clean but encode product decisions that can silently drift:
 - **Map** — nav zoom control intentionally removed; custom marker system kept over upstream's; `MapNotification` renders inside the map view.
 - **`StatusCard`** — PST's simplified menu (no video/street-view/share items).
 - **`SocketController`** — single reconnect path; verify live updates + alarm sound.
+- **Driver link** — `/driver/:token` loads logged-out and is not caught by the `?token=` login handler.
 
 ---
 
